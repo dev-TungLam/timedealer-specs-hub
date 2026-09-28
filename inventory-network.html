@@ -723,6 +723,7 @@
     <div class="specs-hub-tabs">
       <a href="index.html" class="specs-tab-btn "><span class="specs-tab-num">0</span> Hub Overview</a>
         <a href="inventory-network.html" class="specs-tab-btn active"><span class="specs-tab-num">1</span> Inventory Network</a>
+        <a href="inventory-network-ui.html" class="specs-tab-btn "><span class="specs-tab-num">1b</span> Inventory UI</a>
         <a href="in-app-chat.html" class="specs-tab-btn "><span class="specs-tab-num">2</span> In-App Chat</a>
         <a href="suggestion-search.html" class="specs-tab-btn "><span class="specs-tab-num">3</span> Suggestion Search</a>
         <a href="auth-whatsapp-otp.html" class="specs-tab-btn "><span class="specs-tab-num">4</span> WhatsApp OTP Auth</a>
@@ -764,7 +765,7 @@
 <div class="page">
 
   <header class="masthead">
-    <p class="eyebrow">Product Requirements Document &amp; Technical Spec · 12 sơ đồ mermaid · 21/09/2026</p>
+    <p class="eyebrow">Product Requirements Document &amp; Technical Spec · 12 sơ đồ mermaid · 28/09/2026</p>
     <h1>Inventory Network — Đặc tả luồng dữ liệu &amp; PRD Kỹ thuật</h1>
     <p class="standfirst">
       Cập nhật một nơi, chia sẻ một link, đối tác tự tra cứu. Tài liệu chuẩn hoá <strong>9 mục PRD</strong>, tích hợp <strong>12 sơ đồ Mermaid tương tác</strong>, đối chiếu hiện trạng 3 cơ sở dữ liệu và đặc tả kỹ thuật triển khai.
@@ -799,7 +800,7 @@
   <section id="s1-tong-quan">
     <h2><span class="hn">1</span>Tên dự án và tổng quan (Overview)</h2>
     <p class="lede">
-      <strong>Inventory Network</strong> (My Inventory &amp; Partner Inventory): Chuyển đổi danh mục hàng sẵn có (stock) của Dealer từ tin nhắn chat phân mảnh thành <strong>bản ghi cố định có URL tĩnh, tự động cập nhật và kết nối hệ sinh thái TimeDealer</strong>.
+      <strong>Inventory Network</strong> (My Inventory &amp; Browse Inventory): Chuyển đổi danh mục hàng sẵn có (stock) của Dealer từ tin nhắn chat phân mảnh thành <strong>bản ghi cố định có URL tĩnh, tự động cập nhật và kết nối hệ sinh thái TimeDealer</strong>.
     </p>
 
     <h3>1.1 Vấn đề cần giải quyết</h3>
@@ -820,7 +821,7 @@
           <tr>
             <td><strong>Ngõ cụt (Dead-end)</strong></td>
             <td>Tin nhắn text cô lập; không liên kết với công cụ tìm kiếm giá hay theo dõi thị trường.</td>
-            <td>Phải nhập lại mã ref để tra Marketplace và đặt Auto Tracking.</td>
+            <td>Phải nhập lại mã ref để tra Marketplace.</td>
           </tr>
         </tbody>
       </table>
@@ -833,8 +834,8 @@
         <tbody>
           <tr><td>1</td><td class="wrap"><strong>Paste a Whole List (F1)</strong></td><td class="wrap">Dán văn bản stock tự do → AI bóc tách danh mục chuẩn (ref, brand, price, year, condition). Bắt buộc soát xét trước khi commit.</td><td><span class="p0">P0</span></td></tr>
           <tr><td>2</td><td class="wrap"><strong>Inventory Link (F3–F4)</strong></td><td class="wrap">Khởi tạo 1 URL duy nhất (slug ngẫu nhiên 22 ký tự); đọc công khai không cần đăng nhập; có thể đổi link hoặc tắt tức thì.</td><td><span class="p0">P0</span></td></tr>
-          <tr><td>3</td><td class="wrap"><strong>Search &amp; Save Partner (F5)</strong></td><td class="wrap">Tra cứu kho đối tác qua số điện thoại; lưu theo dõi; hiển thị huy hiệu đếm item mới bổ sung.</td><td><span class="p0">P0</span></td></tr>
-          <tr><td>4</td><td class="wrap"><strong>Highlight &amp; Hot Deal (F6)</strong></td><td class="wrap">Ghim tối đa 5 item tiêu biểu lên đầu kho; tự động gom các item Highlight của Partner đã lưu vào mục Hot Deal (sắp xếp giá rẻ nhất trước).</td><td><span class="p0">P0</span></td></tr>
+          <tr><td>3</td><td class="wrap"><strong>Browse &amp; Follow (F5)</strong></td><td class="wrap">Tìm kho đối tác theo tên shop hoặc số điện thoại; Follow; danh sách Following ghi <em>Updated X ago</em>.</td><td><span class="p0">P0</span></td></tr>
+          <tr><td>4</td><td class="wrap"><strong>Highlight &amp; Hot Deal (F6)</strong></td><td class="wrap">Ghim tối đa 5 item tiêu biểu lên đầu kho; gom Highlight của các dealer đang Follow vào dải Hot Deal đầu trang Browse (rẻ nhất trước, lọc theo brand).</td><td><span class="p0">P0</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -847,7 +848,7 @@
         <li>Inventory v1 chỉ quản lý hàng chào bán <strong>(for-sale only)</strong>; tin tìm mua (WTB) thuộc Marketplace.</li>
         <li>Link công khai dùng <strong>slug ngẫu nhiên 22 ký tự base62 (CSPRNG)</strong>; cấm dùng số điện thoại làm đường dẫn.</li>
         <li>Giới hạn tối đa 5 Highlight được <strong>chặn cứng tại backend (409 Conflict)</strong>; không phụ thuộc giao diện.</li>
-        <li>Search in Marketplace và Auto Tracking là <strong>deep link tham số</strong> vào màn hình sẵn có; không viết engine mới.</li>
+        <li>Search in Marketplace là <strong>deep link tham số</strong> vào màn hình sẵn có; không viết engine mới. Auto Tracking để giai đoạn sau.</li>
       </ol>
     </div>
 
@@ -871,9 +872,9 @@
       <li><strong>G1:</strong> Nhập toàn bộ kho bằng 1 lần dán + 1 lần review, không nhập tay từng chiếc.</li>
       <li><strong>G2:</strong> 1 URL ổn định phản ánh kho hiện tại, chủ kho toàn quyền thu hồi/đổi mới.</li>
       <li><strong>G3:</strong> Người nhận xem kho ngay trên trình duyệt web, không bắt buộc tạo tài khoản hay cài app.</li>
-      <li><strong>G4:</strong> Tìm kho đối tác bằng số điện thoại, lưu theo dõi tập trung tại một danh mục.</li>
-      <li><strong>G5:</strong> Ghim ≤5 chiếc tiêu biểu; tự động xuất hiện tại Hot Deal của toàn bộ đối tác đã lưu.</li>
-      <li><strong>G6:</strong> 1 click từ item bất kỳ mở tìm kiếm Marketplace hoặc tạo quy tắc Auto Tracking.</li>
+      <li><strong>G4:</strong> Tìm kho đối tác theo tên shop hoặc số điện thoại, Follow và xem mọi kho đang Follow ở một chỗ.</li>
+      <li><strong>G5:</strong> Ghim ≤5 chiếc tiêu biểu; tự động xuất hiện trong Hot Deal của mọi dealer đang Follow.</li>
+      <li><strong>G6:</strong> 1 click từ item bất kỳ mở tìm kiếm Marketplace cho mã đó.</li>
     </ul>
 
     <h3>2.2 Chỉ số đo lường sau 30 ngày (KPIs/OKRs)</h3>
@@ -887,8 +888,8 @@
           <tr><td>Độ chính xác bóc tách (Precision)</td><td>≥ 95% (kiểm thử mẫu 200 item)</td><td>QA nghiệm thu: đúng ref và đúng giá</td></tr>
           <tr><td>Tỷ lệ dòng phải sửa trước commit</td><td>≤ 20% tổng số dòng (trung vị)</td><td><code>items_edited / items_extracted</code></td></tr>
           <tr><td>Lượt mở link chia sẻ</td><td>≥ 3 lượt xem / kho chia sẻ / tuần</td><td><code>inventory_link_views</code></td></tr>
-          <tr><td>Kho đối tác đã lưu</td><td>≥ 3 kho / Dealer hoạt động</td><td><code>saved_inventories</code></td></tr>
-          <tr><td>CTR từ Hot Deal sang Marketplace/Tracking</td><td>≥ 15% tổng phiên xem Hot Deal</td><td>Analytics event tracking</td></tr>
+          <tr><td>Kho đối tác đang Follow</td><td>≥ 3 kho / Dealer hoạt động</td><td><code>saved_inventories</code></td></tr>
+          <tr><td>CTR từ Hot Deal sang Marketplace</td><td>≥ 15% tổng phiên xem Hot Deal</td><td>Analytics event tracking</td></tr>
         </tbody>
       </table>
     </div>
@@ -915,12 +916,14 @@
       <div class="scope-box in">
         <h4>Trong phạm vi (In-Scope v1)</h4>
         <ul>
-          <li><strong>My Inventory:</strong> Thêm, sửa, xoá mềm (30 ngày), thao tác bulk, đánh dấu sold (7 ngày), gắn cờ hàng cũ (14 ngày).</li>
-          <li><strong>Paste a Whole List:</strong> Cắt block client (≤80 dòng/1500 ký tự), gọi extract API, bảng review, quota log.</li>
+          <li><strong>My Inventory:</strong> Thêm, sửa, xoá mềm (30 ngày), ẩn, bulk (Renew · Highlight · Hide · Delete), 1 ảnh/item (JPG/PNG ≤ 1 MB), hàng quá 14 ngày xếp sau (không tự xoá).</li>
+          <li><strong>Paste a Whole List:</strong> ≤200 dòng / 2 000 ký tự mỗi lần, 8 000 ký tự/ngày; cắt block client (≤80 dòng/1500 ký tự), extract API, bảng review (Edit/Delete từng dòng), quota log.</li>
           <li><strong>Inventory Link:</strong> Slug 22 ký tự base62, trang đọc công khai SSR, whitelist trường, thu hồi (410 Gone).</li>
-          <li><strong>Partner Network:</strong> Tìm qua SĐT (chuẩn E.164), lưu/bỏ lưu, huy hiệu đếm item mới.</li>
-          <li><strong>Highlight &amp; Hot Deal:</strong> Ghim ≤5 item (chặn backend), gom deal rẻ nhất, loại trừ đại lý bị chặn.</li>
-          <li><strong>Tích hợp hệ sinh thái:</strong> Deep link Marketplace search và modal Auto Tracking điền sẵn ref/giá.</li>
+          <li><strong>Browse &amp; Follow:</strong> Danh bạ kho cho dealer đã đăng nhập; tìm theo tên shop hoặc SĐT (E.164); Follow/Unfollow; sidebar Following ghi <em>Updated X ago</em>.</li>
+          <li><strong>Highlight &amp; Hot Deal:</strong> Ghim ≤5 item (chặn backend); dải Hot Deal trong Browse, lọc brand, rẻ nhất trước; loại trừ đại lý bị chặn.</li>
+          <li><strong>Tích hợp hệ sinh thái:</strong> Deep link Marketplace search điền sẵn ref/giá.</li>
+          <li><strong>Guest:</strong> Mở link thấy cùng bố cục Browse như dealer, chỉ khoá ô tìm dealer; Follow lưu trên máy 14 ngày.</li>
+          <li><strong>App mobile:</strong> Tab Inventory giữa thanh dưới, drawer Following, Hot Deal toàn màn hình; không có màn guest.</li>
           <li><strong>Quản trị:</strong> Quản lý dữ liệu trực tiếp trên Strapi Admin Panel.</li>
         </ul>
       </div>
@@ -930,10 +933,11 @@
           <li>Không xây cổng thanh toán, giỏ hàng, đặt cọc, escrow hay chat web (tiếp tục qua WhatsApp).</li>
           <li>Không hỗ trợ danh sách tìm mua (WTB).</li>
           <li>Không đưa hàng cá nhân lên sàn Marketplace công cộng.</li>
-          <li>Không hỗ trợ upload ảnh cá nhân từng item (chỉ dùng ảnh chuẩn Masterfile).</li>
+          <li>Không có thư viện nhiều ảnh (1 ảnh/item).</li>
           <li>Không phân quyền đa nhân viên (1 tài khoản đại lý = 1 kho).</li>
           <li>Không so sánh chênh lệch giá kho với giá trung vị thị trường.</li>
-          <li>Không công bố danh bạ kho công khai (chỉ mở qua link hoặc tra đúng SĐT).</li>
+          <li>Guest không xem được danh bạ kho (chỉ mở qua link).</li>
+          <li>Không có trạng thái Sold, không phát hiện trùng khi dán, không Auto Tracking, không thống kê lượt xem cho chủ kho.</li>
         </ul>
       </div>
     </div>
@@ -949,7 +953,7 @@
           <tr><td>Gợi ý Masterfile</td><td><code>/masterfile_v2/suggest</code> (Strapi)</td><td>Lấy thông tin thương hiệu và hình ảnh chính thức (<code>image_url</code>).</td></tr>
           <tr><td>Dropdown thương hiệu</td><td><code>/masterfile_v2/all_brands</code></td><td>Danh mục hãng đồng hồ chuẩn.</td></tr>
           <tr><td>Marketplace search</td><td><code>POST /search-items</code> qua <code>search-item.js</code></td><td>Đích đến của nút "Search in Marketplace".</td></tr>
-          <tr><td>Modal Auto Tracking</td><td><code>ModalCreateTrackingRule.js</code></td><td>Đã hỗ trợ sẵn <code>initialRef</code> và <code>initialPrice</code>.</td></tr>
+          <tr><td>Modal Auto Tracking (giai đoạn sau)</td><td><code>ModalCreateTrackingRule.js</code></td><td>Đã hỗ trợ sẵn <code>initialRef</code> và <code>initialPrice</code>.</td></tr>
           <tr><td>Thẻ hiển thị item</td><td><code>itemExtract.js</code></td><td>Tái sử dụng layout card đồng hồ tinh gọn.</td></tr>
           <tr><td>Nút gọi WhatsApp</td><td><code>goToWhatsApp.js</code></td><td>Mở chat WhatsApp không in SĐT thô ra HTML.</td></tr>
           <tr><td>Chặn đại lý</td><td>Bảng <code>block_dealers</code> (MySQL)</td><td>Lọc bỏ đại lý bị chặn khỏi tìm kiếm và Hot Deal.</td></tr>
@@ -983,8 +987,8 @@
         <thead><tr><th>Persona</th><th>Vai trò &amp; Nhu cầu</th><th>Giao diện</th><th>Quyền truy cập</th></tr></thead>
         <tbody>
           <tr><td><strong>Stock Provider</strong></td><td>Chủ kho: cần số hoá danh mục nhanh và chia sẻ 1 link duy nhất cho khách sỉ.</td><td><code>timedealer-v2</code> → My Inventory</td><td>Đăng nhập + Gói active</td></tr>
-          <tr><td><strong>Stock Consumer</strong></td><td>Đối tác săn hàng: cần theo dõi hàng mới của partner và săn deal rẻ mạng lưới.</td><td><code>timedealer-v2</code> → Partner Inventory &amp; Hot Deal</td><td>Đăng nhập + Gói active</td></tr>
-          <tr><td><strong>Recipient</strong></td><td>Guest: mở link xem hàng tức thì trên mobile, không muốn bị ép đăng ký.</td><td>Web public <code>/inventory/{slug}</code></td><td>Không cần tài khoản</td></tr>
+          <tr><td><strong>Stock Consumer</strong></td><td>Đối tác săn hàng: cần theo dõi hàng mới của partner và săn deal rẻ mạng lưới.</td><td><code>timedealer-v2</code> → Browse Inventory (Hot Deal, Following)</td><td>Đăng nhập + Gói active</td></tr>
+          <tr><td><strong>Recipient</strong></td><td>Guest: mở link xem hàng tức thì trên mobile, không muốn bị ép đăng ký.</td><td>Web <code>/inventory/{slug}</code>, cùng bố cục Browse (app không có màn guest)</td><td>Không cần tài khoản</td></tr>
           <tr><td><strong>Ops / QA</strong></td><td>Quản trị viên: theo dõi quota AI, xử lý bóc tách lỗi và quản lý kiểm duyệt.</td><td>Strapi Admin Panel</td><td>Quyền Strapi Admin</td></tr>
         </tbody>
       </table>
@@ -1000,7 +1004,7 @@
     <div class="story">
       <span class="story-id">US-02 [G2 · FR-2.1] Chia sẻ qua URL tĩnh</span>
       <p>Là Dealer, tôi muốn có 1 link duy nhất gửi đối tác để họ luôn thấy kho mới nhất mà tôi không phải gửi lại tin nhắn khi có hàng đổi.</p>
-      <div class="ac"><strong>AC:</strong> Khi đổi giá hoặc đánh dấu đã bán, link public cập nhật trong vòng ≤60 giây mà không cần xoá cache thủ công.</div>
+      <div class="ac"><strong>AC:</strong> Khi đổi giá hoặc xoá item, link public cập nhật trong vòng ≤60 giây mà không cần xoá cache thủ công.</div>
     </div>
 
     <div class="story">
@@ -1010,45 +1014,45 @@
     </div>
 
     <div class="story">
-      <span class="story-id">US-04 [FR-1.11] Cảnh báo hàng tồn quá hạn</span>
-      <p>Là Dealer, tôi muốn hệ thống cảnh báo đồng hồ quá 14 ngày chưa xác nhận để tránh báo nhầm hàng đã bán.</p>
-      <div class="ac"><strong>AC:</strong> Item quá 14 ngày không tương tác sẽ mang cờ hàng cũ, tự xếp sau hàng mới; tuyệt đối không tự xoá của Dealer.</div>
+      <span class="story-id">US-04 [FR-1.11] Hàng cũ và Renew</span>
+      <p>Là Dealer, tôi muốn đẩy hàng còn bán lên đầu bằng Renew, còn hàng lâu không cập nhật tự xếp sau.</p>
+      <div class="ac"><strong>AC:</strong> Item quá 14 ngày không sửa/Renew tự xếp sau hàng mới, không hiện nhãn đếm ngày; Renew đưa item lên đầu kho và link; tuyệt đối không tự xoá.</div>
     </div>
 
     <div class="story">
       <span class="story-id">US-05 [G5 · FR-4.1] Ghim hàng trọng điểm Highlight</span>
-      <p>Là Dealer cần đẩy hàng gấp, tôi muốn ghim tối đa 5 chiếc lên đầu kho và phát sóng vào mục Hot Deal của các partner đã lưu kho tôi.</p>
+      <p>Là Dealer cần đẩy hàng gấp, tôi muốn ghim tối đa 5 chiếc lên đầu kho và đưa vào Hot Deal của các dealer đang Follow tôi.</p>
       <div class="ac"><strong>AC:</strong> Backend chặn cứng ở chiếc thứ 6 (409 Conflict); giao diện hỏi người dùng chọn 1 chiếc hiện có để thay thế.</div>
     </div>
 
     <div class="story">
       <span class="story-id">US-06 [G3 · FR-2.2–2.3] Guest xem kho không ma sát</span>
       <p>Là khách nhận được link trong chat, tôi muốn mở link xem ngay danh sách và giá mà không cần đăng ký tài khoản.</p>
-      <div class="ac"><strong>AC:</strong> Trình duyệt không cookie mở xem mượt mà, đầy đủ ảnh, giá, nút WhatsApp; không popup chặn đăng nhập.</div>
+      <div class="ac"><strong>AC:</strong> Trình duyệt không cookie mở xem đầy đủ ảnh, giá, nút WhatsApp; cùng bố cục Browse như dealer, chỉ ô tìm dealer bị khoá; Follow được (lưu trên máy 14 ngày, cảnh báo từ ngày 10); không popup chặn đăng nhập.</div>
     </div>
 
     <div class="story">
-      <span class="story-id">US-07 [G4 · FR-3.1–3.2] Tìm kho đối tác qua số WhatsApp</span>
-      <p>Là Dealer, tôi muốn gõ số WhatsApp của đối tác quen để tìm kho và lưu theo dõi.</p>
+      <span class="story-id">US-07 [G4 · FR-3.1–3.2] Tìm kho đối tác theo tên shop hoặc SĐT</span>
+      <p>Là Dealer, tôi muốn gõ tên shop hoặc số WhatsApp của đối tác để mở kho của họ và Follow.</p>
       <div class="ac"><strong>AC:</strong> Chuẩn hoá số E.164 đồng nhất; tìm đúng kho dù nhập dạng <code>+852 1234 5678</code> hay <code>85212345678</code>.</div>
     </div>
 
     <div class="story">
       <span class="story-id">US-08 [G4 · FR-3.3–3.4] Theo dõi hàng mới của đối tác</span>
-      <p>Là Dealer theo dõi 15 partner, tôi muốn mở tab Partner Inventory là biết ai vừa có hàng mới.</p>
-      <div class="ac"><strong>AC:</strong> Thẻ partner hiển thị huy hiệu "N mới" tương ứng số item bổ sung kể từ lần cuối tôi truy cập kho đó.</div>
+      <p>Là Dealer đang Follow 15 partner, tôi muốn mở danh sách Following là biết ai vừa cập nhật.</p>
+      <div class="ac"><strong>AC:</strong> Mỗi dòng Following ghi <em>Updated X ago</em> (vd. "Updated 2h ago"); không có nhãn "N mới" hay <em>Recently updated</em>.</div>
     </div>
 
     <div class="story">
       <span class="story-id">US-09 [G5 · FR-4.3–4.4] Săn deal rẻ tại Hot Deal</span>
-      <p>Là Dealer, tôi muốn trang Hot Deal gom toàn bộ hàng Highlight của các đối tác đã lưu để so giá và nhập hàng nhanh.</p>
-      <div class="ac"><strong>AC:</strong> Hot Deal chỉ gom hàng của partner đã lưu, tự xếp deal có giá USD thấp hơn lên đầu, loại trừ đại lý bị chặn.</div>
+      <p>Là Dealer, tôi muốn dải Hot Deal gom hàng Highlight của các dealer tôi Follow để so giá và nhập hàng nhanh.</p>
+      <div class="ac"><strong>AC:</strong> Hot Deal chỉ gom hàng của dealer đang Follow, deal có giá USD thấp hơn lên đầu, lọc được theo brand, mỗi thẻ ghi <em>Updated X ago</em>, loại trừ đại lý bị chặn.</div>
     </div>
 
     <div class="story">
-      <span class="story-id">US-10 [G6 · FR-5.1–5.2] Tra cứu thị trường &amp; Đặt tracking</span>
-      <p>Là Dealer thấy 1 mã trong kho partner, tôi muốn tra nhanh giá sàn hoặc đặt tracking giá chỉ bằng 1 cú click.</p>
-      <div class="ac"><strong>AC:</strong> Nút Marketplace mở tab mới lọc sẵn mã ref; nút Auto Tracking mở modal điền sẵn mã ref và giá tham chiếu.</div>
+      <span class="story-id">US-10 [G6 · FR-5.1] Tra cứu thị trường</span>
+      <p>Là Dealer thấy 1 mã trong kho partner, tôi muốn tra nhanh giá sàn chỉ bằng 1 cú click.</p>
+      <div class="ac"><strong>AC:</strong> Nút Marketplace mở tab mới lọc sẵn mã ref.</div>
     </div>
   </section>
 
@@ -1063,35 +1067,38 @@
         <tbody>
           <tr><td><strong>FR-1.1</strong></td><td class="wrap">Dán văn bản tự do, AI trích xuất cấu trúc danh mục nháp</td><td><span class="p0">P0</span></td><td>F1 · Extraction Pipeline</td></tr>
           <tr><td><strong>FR-1.2</strong></td><td class="wrap">Cắt block client (≤80 dòng/1500 ký tự); khắc phục điểm nghẽn nuốt tin dài B1</td><td><span class="p0">P0</span></td><td>F1 · Block Splitter</td></tr>
-          <tr><td><strong>FR-1.3</strong></td><td class="wrap">Bảng review cho phép sửa mọi trường trước khi xác nhận commit</td><td><span class="p0">P0</span></td><td>F1 · Review Table</td></tr>
+          <tr><td><strong>FR-1.3</strong></td><td class="wrap">Bảng review: mỗi dòng có Edit (mở form item) và Delete; không commit khi chưa review</td><td><span class="p0">P0</span></td><td>F1 · Review Table</td></tr>
           <tr><td><strong>FR-1.4</strong></td><td class="wrap">Báo trạng thái chi tiết theo block (ok / too_long / not_dealer / error)</td><td><span class="p0">P0</span></td><td>F1 · Status Handler</td></tr>
           <tr><td><strong>FR-1.5</strong></td><td class="wrap">Tự động loại bỏ dòng không phải đồng hồ (túi xách, trang sức, chào hỏi)</td><td><span class="p0">P0</span></td><td>F1 · Item Classification</td></tr>
           <tr><td><strong>FR-1.6</strong></td><td class="wrap">Phát hiện và từ chối dòng WTB kèm hướng dẫn sang Marketplace (D3)</td><td><span class="p0">P0</span></td><td>F1 · WTB Guard</td></tr>
           <tr><td><strong>FR-1.7</strong></td><td class="wrap">Hỗ trợ mã chưa khớp Masterfile: commit với <code>ref_mf = null</code>, ảnh placeholder</td><td><span class="p0">P0</span></td><td>F1 · Masterfile Fallback (B7)</td></tr>
-          <tr><td><strong>FR-1.8</strong></td><td class="wrap">Xử lý trùng lặp: cập nhật giá hoặc lưu bản sao thứ hai (<code>variant_seq</code>)</td><td><span class="p1">P1</span></td><td>F1 · Deduplication</td></tr>
-          <tr><td><strong>FR-1.9</strong></td><td class="wrap">CRUD kho thủ công: thêm có gợi ý ref, sửa, xoá mềm 30 ngày, thao tác bulk</td><td><span class="p0">P0</span></td><td>F2 · Inventory CRUD</td></tr>
-          <tr><td><strong>FR-1.10</strong></td><td class="wrap">Đánh dấu đã bán (sold giữ 7 ngày), hỗ trợ hàng không niêm yết giá (POA)</td><td><span class="p1">P1</span></td><td>F2 · Sold &amp; POA Handler</td></tr>
-          <tr><td><strong>FR-1.11</strong></td><td class="wrap">Gắn cờ cảnh báo hàng cũ sau 14 ngày không tương tác; cấm tự xoá</td><td><span class="p1">P1</span></td><td>F2 · Staleness Engine</td></tr>
-          <tr><td><strong>FR-1.12</strong></td><td class="wrap">Kiểm soát quota dán text hàng ngày/giờ; lưu nhật ký vào <code>inventory_paste_logs</code></td><td><span class="p0">P0</span></td><td>F1 · Quota Ledger (B3)</td></tr>
-          <tr><td><strong>FR-2.1</strong></td><td class="wrap">Khởi tạo slug 22 ký tự base62, copy link, mã QR, đổi slug hoặc tắt link tức thì</td><td><span class="p0">P0</span></td><td>F3 · Inventory Link</td></tr>
+          <tr><td><strong>FR-1.8</strong></td><td class="wrap">Ngoài phạm vi v1: không phát hiện trùng; mỗi dòng commit là item mới</td><td>—</td><td>—</td></tr>
+          <tr><td><strong>FR-1.9</strong></td><td class="wrap">CRUD kho thủ công: thêm có gợi ý ref, sửa, xoá mềm 30 ngày, bulk (Renew · Highlight · Hide · Delete)</td><td><span class="p0">P0</span></td><td>F2 · Inventory CRUD</td></tr>
+          <tr><td><strong>FR-1.10</strong></td><td class="wrap">Hàng không niêm yết giá (POA): giá và tiền tệ để trống, không bao giờ = 0</td><td><span class="p1">P1</span></td><td>F2 · POA Handler</td></tr>
+          <tr><td><strong>FR-1.11</strong></td><td class="wrap">Hàng quá 14 ngày không sửa/Renew xếp sau hàng mới, không hiện nhãn đếm ngày; cấm tự xoá</td><td><span class="p1">P1</span></td><td>F2 · Staleness Engine</td></tr>
+          <tr><td><strong>FR-1.12</strong></td><td class="wrap">Quota dán: 200 dòng / 2 000 ký tự mỗi lần, 8 000 ký tự/ngày (reset 00:00 HKT); nhật ký ở <code>inventory_paste_logs</code></td><td><span class="p0">P0</span></td><td>F1 · Quota Ledger (B3)</td></tr>
+          <tr><td><strong>FR-1.13</strong></td><td class="wrap">Mỗi item 1 ảnh: kéo thả, dán hoặc chọn file; JPG/PNG ≤ 1 MB; thay ảnh Masterfile</td><td><span class="p1">P1</span></td><td>F2 · Item Photo</td></tr>
+          <tr><td><strong>FR-2.1</strong></td><td class="wrap">Khởi tạo slug 22 ký tự base62, copy link, mã QR hiện ngay, đổi slug hoặc tắt link tức thì</td><td><span class="p0">P0</span></td><td>F3 · Inventory Link</td></tr>
           <tr><td><strong>FR-2.2</strong></td><td class="wrap">Mặt đọc công khai SSR không yêu cầu đăng nhập hay cookie phiên</td><td><span class="p0">P0</span></td><td>F4 · Public Storefront</td></tr>
           <tr><td><strong>FR-2.3</strong></td><td class="wrap">Serializer whitelist nghiêm ngặt, lọc bỏ triệt để SĐT, email và user ID thô</td><td><span class="p0">P0</span></td><td>F4 · Data Whitelist</td></tr>
           <tr><td><strong>FR-2.4</strong></td><td class="wrap">Link thu hồi trả về HTTP 410 Gone và <code>Cache-Control: no-store</code></td><td><span class="p0">P0</span></td><td>F4 · Revocation Guard</td></tr>
-          <tr><td><strong>FR-2.5</strong></td><td class="wrap">Ghi nhận bộ đếm lượt xem (<code>view_count</code>) và thời điểm xem gần nhất cho chủ kho</td><td><span class="p1">P1</span></td><td>F3 · View Analytics</td></tr>
+          <tr><td><strong>FR-2.5</strong></td><td class="wrap">Ngoài phạm vi v1: chủ kho không xem lượt xem link</td><td>—</td><td>—</td></tr>
           <tr><td><strong>FR-2.6</strong></td><td class="wrap">Chống cào dữ liệu: gắn thẻ <code>noindex,nofollow</code>, áp dụng rate limit theo IP</td><td><span class="p0">P0</span></td><td>F4 · Anti-Scraping</td></tr>
-          <tr><td><strong>FR-3.1</strong></td><td class="wrap">Tìm kiếm kho đối tác qua số điện thoại trực tiếp</td><td><span class="p0">P0</span></td><td>F5 · Partner Search</td></tr>
+          <tr><td><strong>FR-2.7</strong></td><td class="wrap">Guest Follow dealer của link đang mở; lưu <code>localStorage</code> 14 ngày (cảnh báo từ ngày 10); chuyển vào tài khoản khi đăng ký</td><td><span class="p1">P1</span></td><td>F4 · Guest Follow</td></tr>
+          <tr><td><strong>FR-3.1</strong></td><td class="wrap">Một ô tìm trong Browse: tên shop lọc danh bạ, số điện thoại chạy tra cứu SĐT</td><td><span class="p0">P0</span></td><td>F5 · Browse Search</td></tr>
           <tr><td><strong>FR-3.2</strong></td><td class="wrap">Chuẩn hoá E.164; tra cứu đồng thời cả <code>up_users</code> và <code>whatsapps</code> (B4)</td><td><span class="p0">P0</span></td><td>F5 · Phone Normalizer</td></tr>
-          <tr><td><strong>FR-3.3</strong></td><td class="wrap">Lưu và Bỏ lưu kho đối tác (Save/Unsave); đảm bảo tính lũy nghiệm (idempotent)</td><td><span class="p0">P0</span></td><td>F5 · Follow Relation</td></tr>
-          <tr><td><strong>FR-3.4</strong></td><td class="wrap">Tab Partner Inventory hiển thị ngày cập nhật và đếm số item mới bổ sung</td><td><span class="p1">P1</span></td><td>F5 · Partner Inventory Tab</td></tr>
+          <tr><td><strong>FR-3.3</strong></td><td class="wrap">Follow / Unfollow kho đối tác (lưu dạng save/unsave); idempotent</td><td><span class="p0">P0</span></td><td>F5 · Follow Relation</td></tr>
+          <tr><td><strong>FR-3.4</strong></td><td class="wrap">Danh sách Following ghi <em>Updated X ago</em> cho mỗi dealer; không đếm item mới</td><td><span class="p1">P1</span></td><td>F5 · Following</td></tr>
           <tr><td><strong>FR-3.5</strong></td><td class="wrap">Số chưa đăng ký trả về "Số này chưa có trên TimeDealer", không văng lỗi</td><td><span class="p0">P0</span></td><td>F5 · Unregistered Handling</td></tr>
           <tr><td><strong>FR-3.6</strong></td><td class="wrap">Cơ chế Login-Resume: chuyển hướng đăng nhập kèm returnUrl về đúng slug</td><td><span class="p0">P0</span></td><td>F4–F5 · Auth Handshake</td></tr>
+          <tr><td><strong>FR-3.7</strong></td><td class="wrap">Browse liệt kê mọi kho cho dealer đã đăng nhập; lọc bỏ đại lý bị chặn, không để dòng giữ chỗ</td><td><span class="p0">P0</span></td><td>F5 · Directory</td></tr>
           <tr><td><strong>FR-4.1</strong></td><td class="wrap">Ghim Highlight tối đa 5 item/kho; backend trả về 409 Conflict ở chiếc thứ 6</td><td><span class="p0">P0</span></td><td>F6 · Highlight Guard (D5)</td></tr>
           <tr><td><strong>FR-4.2</strong></td><td class="wrap">Ghim item Highlight lên đầu trang trên cả giao diện chủ kho và link public</td><td><span class="p0">P0</span></td><td>F6 · Pinned Card</td></tr>
-          <tr><td><strong>FR-4.3</strong></td><td class="wrap">Tổng hợp Hot Deal từ toàn bộ các đối tác đã lưu; sắp xếp deal rẻ nhất trước</td><td><span class="p0">P0</span></td><td>F6 · Hot Deal Aggregator</td></tr>
-          <tr><td><strong>FR-4.4</strong></td><td class="wrap">Tự động loại trừ đại lý bị chặn (<code>block_dealers</code>), kho đã tắt link và item đã bán</td><td><span class="p0">P0</span></td><td>F6 · Deal Filtering</td></tr>
+          <tr><td><strong>FR-4.3</strong></td><td class="wrap">Dải Hot Deal trong Browse gom Highlight của các kho đang Follow; rẻ nhất trước; lọc theo brand</td><td><span class="p0">P0</span></td><td>F6 · Hot Deal Aggregator</td></tr>
+          <tr><td><strong>FR-4.4</strong></td><td class="wrap">Tự động loại trừ đại lý bị chặn (<code>block_dealers</code>), kho đã tắt link và item đã ẩn/xoá</td><td><span class="p0">P0</span></td><td>F6 · Deal Filtering</td></tr>
           <tr><td><strong>FR-4.5</strong></td><td class="wrap">Huỷ ghim hoặc xoá item lập tức loại sản phẩm khỏi Hot Deal trong vòng 60s</td><td><span class="p0">P0</span></td><td>F6 · Cache Invalidation</td></tr>
           <tr><td><strong>FR-5.1</strong></td><td class="wrap">Nút "Search in Marketplace" mở tab tìm kiếm điền sẵn mã ref và khoảng giá</td><td><span class="p0">P0</span></td><td>F7 · Marketplace Bridge</td></tr>
-          <tr><td><strong>FR-5.2</strong></td><td class="wrap">Nút "Auto Tracking" mở modal tạo luật điền sẵn mã ref và giá tham chiếu</td><td><span class="p0">P0</span></td><td>F7 · Tracking Bridge</td></tr>
+          <tr><td><strong>FR-5.2</strong></td><td class="wrap">Giai đoạn sau: nút Auto Tracking điền sẵn mã ref và giá</td><td>—</td><td>—</td></tr>
           <tr><td><strong>FR-5.3</strong></td><td class="wrap">Ưu tiên dùng <code>ref_mf</code> chuẩn; nếu chưa có thì dùng ref thô kèm chú thích kết quả rộng</td><td><span class="p0">P0</span></td><td>F7 · Ref Mapping Logic</td></tr>
         </tbody>
       </table>
@@ -1105,12 +1112,12 @@
       <script type="text/plain" class="mmd-src">
 flowchart LR
   A["Dealer cập nhật My Inventory"] --> B["Share Inventory Link"]
-  B --> C["Partner xem hoặc Save"]
+  B --> C["Partner xem hoặc Follow"]
   C --> D["Partner cập nhật kho của họ"]
-  D --> E["Dealer theo dõi Saved Partner"]
+  D --> E["Dealer theo dõi Following"]
   E --> F["Highlight tối đa 5 Watch"]
   F --> G["Hot Deal"]
-  G --> H["Search Marketplace / Auto Tracking"]
+  G --> H["Search Marketplace"]
   H -->|"tiếp tục tìm và trao đổi stock"| A
   classDef acc fill:#f7f1e4,stroke:#8a5f18,color:#6b4a12
   class A,F,G acc
@@ -1139,7 +1146,7 @@ POST /inventory/me/paste/commit       ghi inventory_items, giữ raw_line + extr
       <div class="mmd-host"></div>
       <script type="text/plain" class="mmd-src">
 flowchart TD
-  P["Text Dealer dán vào"] --> SPLIT["Web cắt thành block theo ranh giới dòng"]
+  P["Text Dealer dán vào — ≤200 dòng / 2 000 ký tự"] --> SPLIT["Web cắt thành block theo ranh giới dòng"]
   SPLIT --> Q1{"Block trong ngưỡng? 2000 ký tự · 500 từ · 100 dòng"}
   Q1 -->|"Vượt ngưỡng"| TL["too_long — vào mục Không nhập được, kèm nút Cắt nhỏ block"]
   Q1 -->|"Trong ngưỡng"| Q2{"Có phải tin stock?"}
@@ -1150,19 +1157,11 @@ flowchart TD
   Q3 -->|"Đồng hồ"| Q4{"forsale hay WTB?"}
   Q4 -->|"WTB / looking for / NTQ"| WTB["wtb_not_supported"]
   Q4 -->|"forsale"| MF{"Khớp masterfile_v2?"}
-  MF -->|"Không khớp"| NOMF["ref_mf để trống, ảnh mặc định, nhãn mã chưa đối chiếu"]
+  MF -->|"Không khớp"| NOMF["ref_mf để trống, ảnh mặc định, hiện ref như đã nhập"]
   MF -->|"Khớp"| OKMF["Gắn ref_mf, brand chuẩn, ảnh"]
-  NOMF --> REV["Bảng review — Dealer sửa và duyệt"]
+  NOMF --> REV["Bảng review — Edit / Delete từng dòng"]
   OKMF --> REV
-  REV --> Q5{"Trùng item đang có?"}
-  Q5 -->|"Trùng, giá giống"| R1["Đánh dấu vừa xác nhận — refreshed_at"]
-  Q5 -->|"Trùng, giá khác"| R2["Cập nhật giá, thêm mốc price_history"]
-  Q5 -->|"Dealer chọn Giữ cả hai"| R3["Item thứ hai, variant_seq + 1"]
-  Q5 -->|"Không trùng"| R4["Thêm item mới"]
-  R1 --> C["Commit vào My Inventory"]
-  R2 --> C
-  R3 --> C
-  R4 --> C
+  REV --> C["Commit vào My Inventory — mỗi dòng là item mới"]
   classDef err fill:#fbeeec,stroke:#a12b20,color:#7b1f14
   classDef warn fill:#f7f1e4,stroke:#b8862c,color:#6b4a12
   classDef acc fill:#f7f1e4,stroke:#8a5f18,color:#6b4a12
@@ -1177,13 +1176,14 @@ flowchart TD
     <div class="branch">
       <div class="branch-label">Cờ cảnh báo trên từng dòng bảng review</div>
       <dl>
-        <dt>no masterfile</dt><dd>Không có <code>ref_mf</code> → Lưu bình thường, ảnh giữ chỗ mặc định, nhãn <em>mã chưa đối chiếu</em>.</dd>
+        <dt>no masterfile</dt><dd>Không có <code>ref_mf</code> → Lưu bình thường, ảnh giữ chỗ mặc định; sau khi lưu hiện ref như đã nhập, không gắn nhãn.</dd>
         <dt>brand inferred</dt><dd>Thương hiệu suy luận từ ngữ cảnh dòng tiêu đề block trước do ranh giới cắt khối.</dd>
         <dt>no price</dt><dd>Hàng không niêm yết giá (POA) → Xếp cuối kho, không tham gia so giá Hot Deal.</dd>
-        <dt>duplicate</dt><dd>Trùng item sẵn có trong kho → Mặc định cập nhật giá, có tuỳ chọn <em>Giữ cả hai</em>.</dd>
         <dt>price odd</dt><dd>Lệch bất thường so với <code>avg_usd_price</code> của mã ref trong DB → Cảnh báo kiểm tra, không chặn.</dd>
       </dl>
     </div>
+
+    <p>Dòng bị bỏ qua chỉ hiện <strong>số lượng</strong> (<em>N lines skipped</em>), không liệt kê. Panel bóc tách hiện <em>Brands found</em> và <em>Check before adding</em> (dòng có cờ).</p>
 
     <h4>Bảng xử lý ngoại lệ nhánh bóc tách (A1 – A10)</h4>
     <div class="scroll">
@@ -1191,13 +1191,13 @@ flowchart TD
         <thead><tr><th>Mã</th><th>Tình huống ngoại lệ</th><th>Hệ thống xử lý</th></tr></thead>
         <tbody>
           <tr><td>A1</td><td>Block vượt ngưỡng độ dài</td><td>Báo <code>too_long</code> + nút <em>Cắt nhỏ block</em>. Cấm trả về 0 item âm thầm.</td></tr>
-          <tr><td>A2</td><td>Không phải tin nhắn stock</td><td>Báo <code>not_dealer_message</code>, gom vào danh sách bỏ qua kèm lý do.</td></tr>
-          <tr><td>A3</td><td>Túi xách, trang sức</td><td>Báo <code>not_a_watch</code> và đưa vào danh sách bỏ qua.</td></tr>
+          <tr><td>A2</td><td>Không phải tin nhắn stock</td><td>Báo <code>not_dealer_message</code>, tính vào số dòng bỏ qua.</td></tr>
+          <tr><td>A3</td><td>Túi xách, trang sức</td><td>Báo <code>not_a_watch</code>, tính vào số dòng bỏ qua.</td></tr>
           <tr><td>A4</td><td>Dòng tìm mua (WTB/NTQ)</td><td>Báo <code>wtb_not_supported</code> kèm lời nhắn mời đăng lên Marketplace.</td></tr>
-          <tr><td>A5</td><td>Không khớp Masterfile</td><td>Commit bình thường với <code>ref_mf = null</code>, nhãn <em>mã chưa đối chiếu</em>.</td></tr>
+          <tr><td>A5</td><td>Không khớp Masterfile</td><td>Commit bình thường với <code>ref_mf = null</code>, hiện ref như đã nhập, không gắn nhãn.</td></tr>
           <tr><td>A6</td><td>Timeout / lỗi ở 1 block</td><td>Block đó báo <code>error</code> + nút <em>Thử lại block này</em>; các block khác không ảnh hưởng.</td></tr>
           <tr><td>A7</td><td>Cả request bị lỗi</td><td>Giữ nguyên text trong khung dán ở client; không ghi dở dang vào cơ sở dữ liệu.</td></tr>
-          <tr><td>A8</td><td>Hết quota ngày</td><td>Trả về <code>429 Quota Exceeded</code> kèm giờ reset; thêm thủ công vẫn hoạt động.</td></tr>
+          <tr><td>A8</td><td>Hết quota ngày</td><td>Trả về <code>429 Quota Exceeded</code> kèm giờ reset (00:00 HKT); thêm thủ công vẫn hoạt động.</td></tr>
           <tr><td>A9</td><td>Có giá, không tiền tệ</td><td>Lấy <code>default_currency</code> của kho <strong>và gắn cờ cảnh báo</strong> trên dòng.</td></tr>
           <tr><td>A10</td><td>Rời trang khi đang review</td><td>Dữ liệu nháp chỉ ở client; hiển thị popup xác nhận cảnh báo trước khi thoát.</td></tr>
         </tbody>
@@ -1207,36 +1207,35 @@ flowchart TD
     <!-- S3 -->
     <h3>5.4 S3 · F2: Vòng đời sản phẩm (Item Lifecycle)</h3>
     <figure class="dgm">
-      <figcaption><span class="dgm-id">S3</span> Máy trạng thái vòng đời một item <span class="dgm-note">xoá mềm 30 ngày, sold giữ 7 ngày</span></figcaption>
+      <figcaption><span class="dgm-id">S3</span> Máy trạng thái vòng đời một item <span class="dgm-note">xoá mềm 30 ngày, không có trạng thái sold</span></figcaption>
       <div class="mmd-host"></div>
       <script type="text/plain" class="mmd-src">
 stateDiagram-v2
   direction TB
   state "draft — chờ review, chỉ ở client" as draft
   state "active — đang bán" as active
-  state "active + cờ hàng cũ" as stale
-  state "sold — giữ 7 ngày" as sold
-  state "hidden — tự ẩn" as hidden
+  state "active, xếp sau (hàng cũ)" as stale
+  state "hidden — chủ kho ẩn" as hidden
   state "deleted — giữ 30 ngày" as deleted
   [*] --> draft: extract xong
   draft --> active: Dealer commit
   [*] --> active: thêm tay
   active --> stale: quá 14 ngày không ai chạm
-  stale --> active: Xác nhận còn hàng — làm mới refreshed_at
-  active --> sold: Đánh dấu đã bán
-  sold --> hidden: sau 7 ngày
+  stale --> active: Renew hoặc sửa — làm mới refreshed_at
+  active --> hidden: Hide
+  hidden --> active: bỏ ẩn
   active --> deleted: xoá mềm
   deleted --> active: phục hồi trong 30 ngày
   deleted --> [*]: hết 30 ngày
-  hidden --> [*]
       </script>
       <div class="dgm-actions"><button class="btn mmd-toggle" type="button">Xem mã mermaid</button></div>
       <pre class="mmd-code" hidden></pre>
     </figure>
 
     <ul>
-      <li><strong>Bulk Actions:</strong> Xoá mềm · Đánh dấu sold · Bỏ ghim Highlight · Xác nhận còn hàng.</li>
-      <li><strong>Hàng cũ:</strong> Quá 14 ngày không tương tác gắn cờ <code>stale</code>; nút "Xác nhận toàn bộ còn hàng" làm mới cả kho.</li>
+      <li><strong>Bulk Actions:</strong> Renew · Highlight · Hide · Delete (bật bằng nút Select).</li>
+      <li><strong>Hàng cũ:</strong> Quá 14 ngày không sửa/Renew thì xếp sau hàng mới, không hiện nhãn đếm ngày. Renew đưa item lên đầu kho và link public.</li>
+      <li><strong>Thẻ item:</strong> dòng 1 brand · năm · màu · tình trạng · ghi chú (cắt "…"); dòng 2 ref · giá; <em>Updated X ago</em> căn phải. Web phân trang 24/trang; mobile 1 item/dòng, cuộn tải thêm 24.</li>
     </ul>
 
     <!-- S4 -->
@@ -1261,6 +1260,9 @@ stateDiagram-v2
     </figure>
 
     <div class="seq-tech">POST /inventory/me/link   { action: "enable" | "rotate" | "disable" }   →   https://timedealer.io/inventory/{slug}</div>
+    <ul>
+      <li><strong>Hộp chia sẻ:</strong> QR hiện ngay (mobile: Lưu ảnh / Chia sẻ ảnh), Copy link, Gửi WhatsApp, cảnh báo link công khai, Đổi link (hỏi xác nhận), Tắt. Không hiển thị lượt xem.</li>
+    </ul>
 
     <!-- S5 -->
     <h3>5.6 S5 · F4: Xem kho không cần đăng nhập</h3>
@@ -1278,9 +1280,9 @@ flowchart TD
   Q3 -->|"Không"| SER["Serializer tay theo whitelist — không populate quan hệ user"]
   SER --> Q4{"Kho có item active?"}
   Q4 -->|"Trống"| EMPTY["Dealer này hiện chưa đăng hàng — là trạng thái, không phải lỗi"]
-  Q4 -->|"Có hàng"| PAGE["Trang đọc — Highlight ghim đầu, noindex nofollow"]
-  PAGE --> FREE["Không cần tài khoản: Copy mã · WhatsApp · Chia sẻ"]
-  PAGE --> Q5{"Bấm Save / Marketplace / Auto Tracking?"}
+  Q4 -->|"Có hàng"| PAGE["Bố cục Browse như dealer — Hot Deal + kho được chia sẻ, Highlight ghim đầu; ô tìm dealer khoá; noindex nofollow"]
+  PAGE --> FREE["Không cần tài khoản: Copy mã · WhatsApp · Chia sẻ · Follow lưu trên máy 14 ngày"]
+  PAGE --> Q5{"Bấm Search in Marketplace?"}
   Q5 -->|"Chưa đăng nhập"| LOGIN["Đăng nhập kèm returnUrl về đúng slug"]
   LOGIN --> RESUME["Hành động tự chạy tiếp sau đăng nhập"]
   Q5 -->|"Đã đăng nhập"| RESUME
@@ -1300,31 +1302,31 @@ flowchart TD
     <div class="call warn">
       <span class="call-label">Bảo mật Whitelist: Tuyệt đối không lộ ra trang public</span>
       <p>
-        Cấm lộ: SĐT thô, email, user ID, gói cước, <code>raw_line</code>, <code>extract_payload</code>, <code>price_history</code>, ghi chú riêng, item xoá mềm, đối tác đã lưu. Bắt buộc dùng serializer tay, cấm dùng <code>populate</code> quan hệ user.
+        Cấm lộ: SĐT thô, email, user ID, gói cước, <code>raw_line</code>, <code>extract_payload</code>, <code>price_history</code>, ghi chú riêng, item ẩn/xoá mềm, danh sách Following của chủ kho. Bắt buộc dùng serializer tay, cấm dùng <code>populate</code> quan hệ user.
       </p>
     </div>
 
     <!-- S6 -->
-    <h3>5.7 S6 · F5: Tìm kiếm &amp; Lưu kho Partner</h3>
+    <h3>5.7 S6 · F5: Browse, tìm kiếm &amp; Follow</h3>
     <figure class="dgm">
-      <figcaption><span class="dgm-id">S6</span> Tìm kiếm đối tác theo số điện thoại — năm trạng thái kết quả</figcaption>
+      <figcaption><span class="dgm-id">S6</span> Tìm theo tên shop hoặc SĐT, mở kho, Follow</figcaption>
       <div class="mmd-host"></div>
       <script type="text/plain" class="mmd-src">
 flowchart TD
-  S["Dealer nhập số điện thoại Partner"] --> N["Chuẩn hoá E.164 — một bộ dùng chung client và server"]
+  S["Ô tìm trong Browse"] --> Q0{"Tên shop hay số điện thoại?"}
+  Q0 -->|"Tên shop"| DIR["Lọc danh bạ kho — bỏ đại lý bị chặn, không dòng giữ chỗ"]
+  DIR --> OPEN
+  Q0 -->|"Số điện thoại"| N["Chuẩn hoá E.164 — một bộ dùng chung client và server"]
   N --> L["Tra up_users.username VÀ whatsapps.whatsapp_phone"]
   L --> Q1{"Có tài khoản TimeDealer?"}
   Q1 -->|"Không có"| R4["Số này chưa có trên TimeDealer"]
   Q1 -->|"Số của chính mình"| R5["Đây là kho của bạn"]
   Q1 -->|"Có"| Q2{"link_enabled?"}
   Q2 -->|"Đã tắt chia sẻ"| R2["Dealer này chưa chia sẻ kho — không tiết lộ số item, không tiết lộ Highlight"]
-  Q2 -->|"Đang chia sẻ"| Q3{"Kho có hàng?"}
-  Q3 -->|"Trống"| R3["Hiện 0 item — vẫn Save được"]
-  Q3 -->|"Có hàng"| R1["Thẻ xem trước — item_count, last_item_update, 3 Highlight đầu"]
-  R1 --> SAVE["Save — unique theo cặp user và inventory"]
-  R3 --> SAVE
-  SAVE --> LIST["Tab Partner Inventory — N item mới từ last_visited_at"]
-  LIST --> OFF{"Partner tắt chia sẻ sau khi đã lưu?"}
+  Q2 -->|"Đang chia sẻ"| OPEN["Kho dealer mở ở cột chính — kho trống hiện 0 item"]
+  OPEN --> SAVE["Follow — unique theo cặp user và inventory"]
+  SAVE --> LIST["Sidebar Following — mỗi dòng ghi Updated X ago"]
+  LIST --> OFF{"Dealer tắt chia sẻ sau khi đã Follow?"}
   OFF -->|"Có"| KEEP["Dòng vẫn ở lại, trạng thái không còn chia sẻ"]
   classDef err fill:#fbeeec,stroke:#a12b20,color:#7b1f14
   classDef warn fill:#f7f1e4,stroke:#b8862c,color:#6b4a12
@@ -1332,12 +1334,17 @@ flowchart TD
   classDef acc fill:#f7f1e4,stroke:#8a5f18,color:#6b4a12
   class R4 err
   class R2,R5,KEEP warn
-  class R1 ok
+  class OPEN ok
   class SAVE acc
       </script>
       <div class="dgm-actions"><button class="btn mmd-toggle" type="button">Xem mã mermaid</button></div>
       <pre class="mmd-code" hidden></pre>
     </figure>
+
+    <ul>
+      <li><strong>Browse (web):</strong> dải Hot Deal · ô tìm dealer · kho của dealer đang chọn ở cột chính (hồ sơ + Follow + WhatsApp, bộ lọc, lưới item) · sidebar <em>Following</em> bên phải. Mỗi lúc một dealer.</li>
+      <li><strong>Dòng Following:</strong> avatar, tên, verified, <code>SĐT · N items</code>, <em>Updated X ago</em>; sắp theo lần cập nhật gần nhất. Mobile: drawer trái mở từ nút menu, badge = số đang Follow.</li>
+    </ul>
 
     <!-- S7 & S8 -->
     <h3>5.8 S7 &amp; S8 · F6: Highlight (≤5) &amp; Tổng hợp Hot Deal</h3>
@@ -1369,7 +1376,7 @@ flowchart LR
       <div class="mmd-host"></div>
       <script type="text/plain" class="mmd-src">
 flowchart LR
-  subgraph SAVED["saved_inventories của người xem"]
+  subgraph SAVED["Kho người xem đang Follow — guest / chưa có gói: dealer đã xác minh"]
     P1["Partner A — Highlight ≤ 5"]
     P2["Partner B — Highlight ≤ 5"]
     P3["Partner C — Highlight ≤ 5"]
@@ -1377,10 +1384,10 @@ flowchart LR
   P1 --> F["Bộ lọc"]
   P2 --> F
   P3 --> F
-  F -->|"loại trừ"| X["block_dealers.whatsapp_phone · link_enabled = false · status sold hoặc deleted"]
+  F -->|"loại trừ"| X["block_dealers.whatsapp_phone · link_enabled = false · status hidden hoặc deleted"]
   F -->|"còn lại"| G["Gom theo ref_mf — nhiều Partner cùng mã thì rẻ nhất trước, so theo usd_price"]
-  G --> HD["Hot Deal — tối đa 100 thẻ, mỗi thẻ ghi tên Partner"]
-  HD --> TTL["Bỏ Highlight, bán hoặc xoá — rời mọi Hot Deal trong 60 giây"]
+  G --> HD["Dải Hot Deal trong Browse — tối đa 100 thẻ, lọc brand, mỗi thẻ ghi dealer + Updated X ago"]
+  HD --> TTL["Bỏ Highlight, ẩn hoặc xoá — rời mọi Hot Deal trong 60 giây"]
   classDef err fill:#fbeeec,stroke:#a12b20,color:#7b1f14
   classDef acc fill:#f7f1e4,stroke:#8a5f18,color:#6b4a12
   class X err
@@ -1390,10 +1397,15 @@ flowchart LR
       <pre class="mmd-code" hidden></pre>
     </figure>
 
+    <ul>
+      <li><strong>Web:</strong> dải ngang, không có nút ẩn; tải thêm 24 thẻ khi cuộn hết.</li>
+      <li><strong>Mobile:</strong> thẻ gọn + <em>See all N ›</em> mở Hot Deal toàn màn hình: ô tìm (ref, model, dealer), brand, sắp xếp (mới cập nhật · giá tăng · giá giảm), 1 item/dòng (Copy ref · Marketplace · WhatsApp), cuộn tải thêm.</li>
+    </ul>
+
     <!-- S9 -->
-    <h3>5.9 S9 · F7: Kết nối hệ sinh thái (Marketplace &amp; Auto Tracking)</h3>
+    <h3>5.9 S9 · F7: Kết nối Marketplace</h3>
     <figure class="dgm">
-      <figcaption><span class="dgm-id">S9</span> Deep link từ item trong kho sang Marketplace và Auto Tracking</figcaption>
+      <figcaption><span class="dgm-id">S9</span> Deep link từ item trong kho sang Marketplace</figcaption>
       <div class="mmd-host"></div>
       <script type="text/plain" class="mmd-src">
 flowchart LR
@@ -1401,15 +1413,12 @@ flowchart LR
   R -->|"Có"| M["Dùng ref_mf"]
   R -->|"Chưa đối chiếu"| M2["Dùng ref thô + chú thích kết quả rộng hơn"]
   M --> A["Search in Marketplace — tab mới, điền sẵn mã, lọc giá quanh giá item"]
-  M --> B["Auto Tracking — form tạo rule điền sẵn mã và giá"]
   M2 --> A
-  M2 --> B
   A --> A2["POST /search-items — đường hiện tại, using_normalization = 1"]
-  B --> B2["POST /tracking — hợp đồng không đổi, ghi vào tracking_rules"]
   classDef warn fill:#f7f1e4,stroke:#b8862c,color:#6b4a12
   classDef acc fill:#f7f1e4,stroke:#8a5f18,color:#6b4a12
   class M2 warn
-  class A,B acc
+  class A acc
       </script>
       <div class="dgm-actions"><button class="btn mmd-toggle" type="button">Xem mã mermaid</button></div>
       <pre class="mmd-code" hidden></pre>
@@ -1426,12 +1435,11 @@ flowchart TD
   X2["masterfile_v2 không truy cập được"] --> R2["Commit với ref_mf để trống, ảnh mặc định"]
   R2 --> R2b["Job đêm map lại các mã còn thiếu"]
   X3["Strapi chết"] --> R3["Trang public trả trang tạm thời không truy cập được, không phải khung trắng"]
-  X4["API tracking chết"] --> R4["Nút Auto Tracking báo lỗi bằng toast, kho không ảnh hưởng"]
   classDef err fill:#fbeeec,stroke:#a12b20,color:#7b1f14
   classDef ok fill:#e9f2ee,stroke:#26614d,color:#1b4a3a
   classDef warn fill:#f7f1e4,stroke:#b8862c,color:#6b4a12
-  class X1,X2,X3,X4 err
-  class R1,R4 ok
+  class X1,X2,X3 err
+  class R1 ok
   class R2,R2b,R3 warn
       </script>
       <div class="dgm-actions"><button class="btn mmd-toggle" type="button">Xem mã mermaid</button></div>
@@ -1461,7 +1469,6 @@ flowchart LR
   NEW --> U
   NEW -->|"đọc qua API /masterfile_v2/suggest và map-refs"| MF
   NEW -->|"chỉ mở tìm kiếm, không đọc trực tiếp"| MI
-  NEW -->|"tạo rule qua POST /tracking"| TR
   NEW -.->|"KHÔNG ghi một dòng nào"| MI
   FIN -.->|"trùng tên, khác hệ thống, không dùng lại"| NEW
   classDef acc fill:#f7f1e4,stroke:#8a5f18,color:#6b4a12
@@ -1499,7 +1506,7 @@ erDiagram
   INVENTORIES ||--o{ INVENTORY_ITEMS : "chứa"
   INVENTORIES ||--o{ SAVED_INVENTORIES : "được lưu bởi"
   UP_USERS ||--o{ SAVED_INVENTORIES : "lưu kho Partner"
-  INVENTORIES ||--o{ INVENTORY_LINK_VIEWS : "lượt xem link"
+  INVENTORIES ||--o{ INVENTORY_LINK_VIEWS : "log xem link, nội bộ"
   UP_USERS ||--o{ INVENTORY_PASTE_LOGS : "sổ quota và chất lượng extract"
   INVENTORY_ITEMS }o..o| MASTERFILE_V2 : "ref_mf — DB khác, gọi qua API"
   INVENTORIES {
@@ -1508,7 +1515,6 @@ erDiagram
     string default_currency
     int item_count "denormalise"
     datetime last_item_update
-    int view_count
   }
   INVENTORY_ITEMS {
     string ref "như Dealer nhập"
@@ -1516,13 +1522,13 @@ erDiagram
     string ref_mf "null là hợp lệ"
     decimal price "đơn vị lớn, null là POA"
     date release_date "kèm precision"
-    enum status "active sold hidden deleted"
+    enum status "active hidden deleted"
     boolean highlighted "tối đa 5 mỗi kho"
     text raw_line "dòng gốc để đối chiếu"
+    string photo_url "1 ảnh, null thì dùng ảnh masterfile"
   }
   SAVED_INVENTORIES {
     datetime saved_at
-    datetime last_visited_at "tính N item mới"
   }
       </script>
       <div class="dgm-actions"><button class="btn mmd-toggle" type="button">Xem mã mermaid</button></div>
@@ -1536,23 +1542,23 @@ erDiagram
         <tbody>
           <tr>
             <td><code>inventories</code></td>
-            <td class="wrap"><code>user</code> (1-1), <code>slug</code> (string unique index), <code>link_enabled</code> (bool default false), <code>slug_rotated_at</code>, <code>display_name</code>, <code>default_currency</code>, <code>contact_note</code>, <code>item_count</code> (int denorm), <code>last_item_update</code>, <code>view_count</code>, <code>last_viewed_at</code></td>
+            <td class="wrap"><code>user</code> (1-1), <code>slug</code> (string unique index), <code>link_enabled</code> (bool default false), <code>slug_rotated_at</code>, <code>display_name</code>, <code>default_currency</code>, <code>contact_note</code>, <code>item_count</code> (int denorm), <code>last_item_update</code></td>
             <td class="wrap">Mỗi user 1 kho. Slug CSPRNG 22 ký tự base62. <code>item_count</code> tự cập nhật khi ghi/xoá item.</td>
           </tr>
           <tr>
             <td><code>inventory_items</code></td>
-            <td class="wrap"><code>inventory</code> (N-1), <code>ref</code> (string req), <code>ref_norm</code> (string index generated), <code>ref_mf</code> (nullable index), <code>masterfile_id</code>, <code>brand</code>, <code>image_url</code>, <code>brand_inferred</code>, <code>color</code>, <code>release_date</code> + <code>precision</code> (day/month/year), <code>condition</code> (new/used), <code>price</code> (decimal), <code>currency</code>, <code>usd_price</code>, <code>note</code>, <code>status</code> (active/sold/hidden/deleted), <code>highlighted</code>, <code>highlighted_at</code>, <code>source</code> (paste/manual), <code>raw_line</code>, <code>extract_payload</code>, <code>refreshed_at</code>, <code>price_history</code> (json), <code>variant_seq</code></td>
-            <td class="wrap">Giá lưu đơn vị lớn, null = POA. Xoá mềm giữ 30 ngày. Cờ Highlight tối đa 5 chiếc chặn ở server. Cấm lộ <code>raw_line</code> và <code>extract_payload</code> ra public.</td>
+            <td class="wrap"><code>inventory</code> (N-1), <code>ref</code> (string req), <code>ref_norm</code> (string index generated), <code>ref_mf</code> (nullable index), <code>masterfile_id</code>, <code>brand</code>, <code>image_url</code>, <code>brand_inferred</code>, <code>color</code>, <code>release_date</code> + <code>precision</code> (day/month/year), <code>condition</code> (new/used), <code>price</code> (decimal), <code>currency</code>, <code>usd_price</code>, <code>note</code>, <code>status</code> (active/hidden/deleted), <code>highlighted</code>, <code>highlighted_at</code>, <code>source</code> (paste/manual), <code>raw_line</code>, <code>extract_payload</code>, <code>refreshed_at</code>, <code>photo_url</code>, <code>price_history</code> (json), <code>variant_seq</code> (dự phòng)</td>
+            <td class="wrap">Giá lưu đơn vị lớn, null = POA. Xoá mềm giữ 30 ngày. 1 ảnh/item ≤ 1 MB. Cờ Highlight tối đa 5 chiếc chặn ở server. Cấm lộ <code>raw_line</code> và <code>extract_payload</code> ra public.</td>
           </tr>
           <tr>
             <td><code>saved_inventories</code></td>
             <td class="wrap"><code>user</code> (N-1), <code>inventory</code> (N-1), <code>saved_at</code>, <code>last_visited_at</code>, <code>nickname</code></td>
-            <td class="wrap">Quan hệ theo dõi. Unique cặp <code>(user, inventory)</code>. <code>last_visited_at</code> làm mốc tính N item mới.</td>
+            <td class="wrap">Quan hệ theo dõi. Quan hệ Follow. Unique cặp <code>(user, inventory)</code>. Following đọc <code>inventory.last_item_update</code>; <code>last_visited_at</code> không dùng ở v1.</td>
           </tr>
           <tr>
             <td><code>inventory_link_views</code></td>
             <td class="wrap"><code>inventory</code> (N-1), <code>viewed_at</code>, <code>ip_hash</code> (string salt xoay vòng), <code>ua_family</code>, <code>referer_host</code>, <code>is_authenticated</code></td>
-            <td class="wrap">Append-only. Cấm lưu IP thô. Lưu chi tiết 90 ngày sau đó aggregate.</td>
+            <td class="wrap">Append-only. Cấm lưu IP thô. Lưu chi tiết 90 ngày sau đó aggregate. Không hiển thị cho chủ kho.</td>
           </tr>
           <tr>
             <td><code>inventory_paste_logs</code></td>
@@ -1574,18 +1580,20 @@ erDiagram
           <tr><td>POST</td><td><code>/inventory/me/items</code></td><td>Bearer</td><td>Thêm thủ công 1 hoặc nhiều item</td></tr>
           <tr><td>PUT</td><td><code>/inventory/me/items/:id</code></td><td>Bearer</td><td>Sửa thông tin 1 item</td></tr>
           <tr><td>DELETE</td><td><code>/inventory/me/items/:id</code></td><td>Bearer</td><td>Xoá mềm item (chuyển status <code>deleted</code>, giữ 30 ngày)</td></tr>
-          <tr><td>POST</td><td><code>/inventory/me/items/bulk</code></td><td>Bearer</td><td>Thao tác hàng loạt: <code>{ action: "delete"|"sold"|"refresh", ids: [] }</code></td></tr>
+          <tr><td>POST</td><td><code>/inventory/me/items/bulk</code></td><td>Bearer</td><td>Thao tác hàng loạt: <code>{ action: "delete"|"hide"|"refresh"|"highlight", ids: [] }</code></td></tr>
+          <tr><td>POST</td><td><code>/inventory/me/items/:id/photo</code></td><td>Bearer</td><td>1 ảnh, multipart, JPG/PNG ≤ 1 MB; thay ảnh cũ</td></tr>
           <tr><td>POST</td><td><code>/inventory/me/items/:id/highlight</code></td><td>Bearer</td><td>Bật ghim; trả <code>409 highlight_limit</code> nếu đã đủ 5 chiếc</td></tr>
           <tr><td>DELETE</td><td><code>/inventory/me/items/:id/highlight</code></td><td>Bearer</td><td>Gỡ ghim Highlight</td></tr>
           <tr><td>POST</td><td><code>/inventory/me/paste/preview</code></td><td>Bearer</td><td>Kiểm quota, gọi extract độc lập, map masterfile. <strong>Không ghi DB</strong></td></tr>
           <tr><td>POST</td><td><code>/inventory/me/paste/commit</code></td><td>Bearer</td><td>Commit danh sách nháp đã review vào kho chính thức</td></tr>
           <tr><td>POST</td><td><code>/inventory/me/link</code></td><td>Bearer</td><td>Điều khiển link: <code>{ action: "enable"|"rotate"|"disable" }</code></td></tr>
           <tr><td><strong>GET</strong></td><td><strong><code>/inventory/public/:slug</code></strong></td><td><strong><code>auth: false</code></strong></td><td><strong>Mặt đọc công khai:</strong> Chỉ trường trong Whitelist; rate limit theo IP</td></tr>
+          <tr><td>GET</td><td><code>/inventory/browse?q=&amp;country=&amp;brand=&amp;sort=&amp;page=</code></td><td>Bearer</td><td>Danh bạ kho; <code>q</code> là tên shop, <code>q</code> dạng E.164 chuyển sang tra SĐT</td></tr>
           <tr><td>GET</td><td><code>/inventory/search?phone=</code></td><td>Bearer</td><td>Tìm kho đối tác qua số điện thoại chuẩn hoá E.164</td></tr>
-          <tr><td>GET</td><td><code>/inventory/saved</code></td><td>Bearer</td><td>Lấy danh sách kho đã lưu kèm số item mới kể từ lần xem trước</td></tr>
+          <tr><td>GET</td><td><code>/inventory/saved?q=</code></td><td>Bearer</td><td>Danh sách Following: <code>phone</code>, <code>item_count</code>, <code>last_item_update</code> (Updated X ago)</td></tr>
           <tr><td>POST</td><td><code>/inventory/saved</code></td><td>Bearer</td><td>Lưu kho: <code>{ inventory_id }</code> (idempotent)</td></tr>
           <tr><td>DELETE</td><td><code>/inventory/saved/:inventory_id</code></td><td>Bearer</td><td>Bỏ theo dõi kho đối tác</td></tr>
-          <tr><td>GET</td><td><code>/inventory/hot-deals?limit=</code></td><td>Bearer</td><td>Tổng hợp các item Highlight từ các kho đã lưu; sắp xếp rẻ nhất trước</td></tr>
+          <tr><td>GET</td><td><code>/inventory/hot-deals?q=&amp;brand=&amp;sort=&amp;limit=&amp;cursor=</code></td><td>Bearer hoặc không</td><td>Highlight của các kho đang Follow; guest và tài khoản chưa có gói nhận Highlight của dealer đã xác minh. Mỗi thẻ có <code>refreshed_at</code>; <code>brand</code> trả kèm số đếm; <code>q</code> / <code>sort</code> / <code>cursor</code> cho Hot Deal toàn màn hình (mobile)</td></tr>
         </tbody>
       </table>
     </div>
@@ -1606,11 +1614,11 @@ erDiagram
           <tr><td>Xem kho công khai qua link</td><td class="yes">Có</td><td class="yes">Có</td><td class="yes">Có</td><td class="yes">Có</td></tr>
           <tr><td>Paste / Thêm / Sửa item</td><td class="no">Không</td><td class="no">Không</td><td class="yes">Có (kho mình)</td><td class="yes">Có</td></tr>
           <tr><td>Bật / Đổi / Tắt link chia sẻ</td><td class="no">Không</td><td class="no">Không</td><td class="yes">Có (kho mình)</td><td class="yes">Có</td></tr>
-          <tr><td>Tìm kiếm kho qua SĐT</td><td class="no">Không</td><td class="no">Không</td><td class="yes">Có</td><td>—</td></tr>
-          <tr><td>Lưu / Bỏ lưu kho đối tác</td><td class="no">Mời login</td><td class="no">Không</td><td class="yes">Có</td><td>—</td></tr>
-          <tr><td>Xem Hot Deal</td><td class="no">Không</td><td class="no">Không</td><td class="yes">Có</td><td>—</td></tr>
+          <tr><td>Ô tìm dealer trong Browse (tên / SĐT)</td><td class="no">Khoá</td><td class="no">Khoá</td><td class="yes">Có</td><td>—</td></tr>
+          <tr><td>Follow / Unfollow</td><td class="yes">Có (lưu trên máy)</td><td class="yes">Có</td><td class="yes">Có</td><td>—</td></tr>
+          <tr><td>Xem Hot Deal</td><td class="yes">Có (dealer đã xác minh)</td><td class="yes">Có</td><td class="yes">Có</td><td>—</td></tr>
           <tr><td>Ghim Highlight sản phẩm</td><td class="no">Không</td><td class="no">Không</td><td class="yes">Có (kho mình)</td><td class="yes">Có</td></tr>
-          <tr><td>Search Marketplace / Auto Tracking</td><td class="no">Mời login</td><td class="no">Mời nâng gói</td><td class="yes">Có</td><td class="yes">Có</td></tr>
+          <tr><td>Search Marketplace</td><td class="no">Mời login</td><td class="no">Mời nâng gói</td><td class="yes">Có</td><td class="yes">Có</td></tr>
         </tbody>
       </table>
     </div>
@@ -1622,9 +1630,11 @@ erDiagram
         <tbody>
           <tr><td>AC-01</td><td>Dán danh sách 250 dòng</td><td>Mọi dòng xuất hiện chính xác 1 lần trong nháp hoặc danh sách bỏ qua. Không dòng nào mất.</td></tr>
           <tr><td>AC-02</td><td>Dán block vượt 100 dòng / 2000 ký tự</td><td>Trả về <code>too_long</code> + stats + gợi ý cắt nhỏ. <strong>Cấm trả về mảng rỗng 0 item</strong>.</td></tr>
+          <tr><td>AC-09</td><td>Hết 8 000 ký tự trong ngày; hoặc dán 201 dòng / 2 001 ký tự</td><td><code>429</code> kèm giờ reset 00:00 HKT, thêm tay vẫn chạy; client từ chối lần dán quá cỡ.</td></tr>
           <tr><td>AC-10</td><td>Commit 200 item vào kho</td><td>Chạy lại Marketplace query: <code>real_total</code> và bài đăng giống hệt 100%; ES index tăng 0 dòng.</td></tr>
           <tr><td>AC-12</td><td>Kiểm tra phản hồi <code>GET /inventory/public/:slug</code></td><td>Không chứa SĐT, email, user ID, <code>raw_line</code>, <code>extract_payload</code>, <code>price_history</code>.</td></tr>
           <tr><td>AC-20</td><td>Kho đã có 5 Highlight, gọi API bật cái thứ 6</td><td>Server trả về mã <code>409 Conflict</code>; danh sách ghim giữ nguyên.</td></tr>
+          <tr><td>AC-24</td><td>Dealer đang Follow sửa item 2 giờ trước</td><td>Dòng Following ghi "Updated 2h ago"; không có nhãn <em>Recently updated</em> hay "N mới".</td></tr>
         </tbody>
       </table>
     </div>
@@ -1636,15 +1646,15 @@ erDiagram
     <h3>6.1 Hiệu năng &amp; Hạn mức Quota (system-config)</h3>
     <ul>
       <li><strong>Ngân sách p95:</strong> TTFB public SSR ≤ 800ms; Commit 200 items ≤ 3s; Preview 100 dòng ≤ 8s; Search SĐT ≤ 600ms; Hot Deal ≤ 1.2s (cache 60s).</li>
-      <li><strong>Hạn mức dán text:</strong> Tối đa 2.000 dòng / 60.000 ký tự mỗi lần dán; 5.000 dòng/user/ngày (kiểm tra qua <code>inventory_paste_logs</code>).</li>
-      <li><strong>Hạn mức kho:</strong> Tối đa 1.000 item/kho; 5 Highlights/kho (chặn backend); 100 kho đã lưu/user.</li>
+      <li><strong>Hạn mức dán text:</strong> Tối đa 200 dòng / 2 000 ký tự mỗi lần dán; 8 000 ký tự/user/ngày, reset 00:00 HKT (kiểm tra qua <code>inventory_paste_logs</code>).</li>
+      <li><strong>Hạn mức kho:</strong> Tối đa 1.000 item/kho; 1 ảnh/item (JPG/PNG ≤ 1 MB); 5 Highlights/kho (chặn backend); 100 kho đang Follow/user.</li>
       <li><strong>Rate limit:</strong> 60 req/phút theo IP trên link public (vượt trả 429 Retry-After).</li>
     </ul>
 
     <h3>6.2 Bảo mật, Dữ liệu &amp; Lưu trữ</h3>
     <ul>
-      <li><strong>Bảo mật Whitelist:</strong> Nút liên hệ mở deep link WhatsApp; cấm in SĐT/email/userID thô ra HTML; không lập danh bạ kho công khai.</li>
-      <li><strong>Ẩn danh &amp; Chống quét:</strong> Băm IP kèm salt xoay vòng trong <code>inventory_link_views</code>; slug CSPRNG 22 ký tự base62 (entropy ≥ 128 bit); gắn thẻ <code>noindex,nofollow</code>.</li>
+      <li><strong>Bảo mật Whitelist:</strong> Nút liên hệ mở deep link WhatsApp; cấm in SĐT/email/userID thô ra HTML; danh bạ kho chỉ cho dealer đã đăng nhập.</li>
+      <li><strong>Ẩn danh &amp; Chống quét:</strong> Băm IP kèm salt xoay vòng trong <code>inventory_link_views</code> (log nội bộ, không hiện cho chủ kho); slug CSPRNG 22 ký tự base62 (entropy ≥ 128 bit); gắn thẻ <code>noindex,nofollow</code>.</li>
       <li><strong>Quy chuẩn dữ liệu:</strong> Giá lưu <code>decimal</code> đơn vị lớn (USD, VND); năm giữ chuỗi <code>M/YYYY</code> kèm <code>precision</code> (cấm ép kiểu date).</li>
       <li><strong>Vòng đời lưu trữ:</strong> Xoá mềm 30 ngày; paste log 180 ngày; view log chi tiết 90 ngày.</li>
     </ul>
@@ -1654,33 +1664,36 @@ erDiagram
   <section id="s7-giao-dien">
     <h2><span class="hn">7</span>Giao diện và thiết kế (UX/UI &amp; Wireframes)</h2>
 
-    <div class="call warn">
-      <span class="call-label">Điểm chặn thiết kế</span>
+    <div class="call rule">
+      <span class="call-label">Nguồn thiết kế</span>
       <p>
-        Chưa có file Figma chính thức; đây là hạng mục <strong>chặn tiến độ tuần 1 của P0</strong>.
+        Đặc tả màn hình: <a href="inventory-network-ui.html">Inventory Network — UI</a> (web + app mobile).
       </p>
     </div>
 
     <h3>7.1 Cấu trúc điều hướng</h3>
     <ul>
-      <li>Storefront header có menu cấp cao <strong>Inventory</strong> gồm 3 tab: <code>My Inventory</code> · <code>Partner Inventory</code> · <code>Hot Deal</code>.</li>
-      <li>Trang link public (<code>/inventory/:slug</code>) chạy standalone: không app menu, không sidebar; chỉ có header shop, danh sách sản phẩm và CTA "Tạo kho hàng trên TimeDealer".</li>
+      <li>Storefront header có menu cấp cao <strong>Inventory</strong> gồm 2 tab: <code>My Inventory</code> · <code>Browse Inventory</code>. Hot Deal là dải ngang đầu Browse, không phải tab.</li>
+      <li><strong>Browse (web)</strong>, từ trên xuống: dải Hot Deal · ô tìm dealer (tên shop hoặc SĐT) · kho của dealer đang chọn ở cột chính · sidebar <em>Following</em> bên phải.</li>
+      <li>Trang link <code>/inventory/:slug</code> dùng cùng khung và bố cục Browse; guest chỉ bị khoá ô tìm dealer. <em>My Inventory</em> của guest là danh sách tính năng + <em>Đăng nhập</em> / <em>Tạo tài khoản</em>.</li>
+      <li><strong>App mobile:</strong> thanh dưới <code>Marketplace · Saved · Inventory · Notification · Account</code> (Inventory ở giữa, không khoá; Converter thành icon trên header Marketplace). Trong tab: công tắc <code>My Inventory | Browse</code>, mở vào Browse. Following là drawer trái. Không phân trang: cuộn tải 24, có nút <em>Load 24 more</em>. Không có màn guest; Hot Deal không đặt trong feed Marketplace.</li>
     </ul>
 
-    <h3>7.2 Chín màn hình bắt buộc thiết kế</h3>
+    <h3>7.2 Màn hình cần thiết kế</h3>
     <div class="scroll">
       <table>
         <thead><tr><th>#</th><th>Màn hình</th><th>Yêu cầu thành phần chính</th><th>Giai đoạn</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td class="wrap">My Inventory — Danh sách kho</td><td class="wrap">Bảng/lưới item, bộ lọc status, tìm ref, menu bulk actions, empty state dẫn vào Paste.</td><td>P0</td></tr>
-          <tr><td>2</td><td class="wrap">Form thêm / sửa item</td><td class="wrap">Autocomplete mã ref, dropdown brand, chọn tình trạng (New/Used), nhập giá + tiền tệ hoặc POA.</td><td>P0</td></tr>
-          <tr><td>3</td><td class="wrap">Modal chia sẻ link</td><td class="wrap">URL + nút Copy, mã QR mobile, nút gửi WhatsApp, cảnh báo link lộ, nút Đổi/Tắt link.</td><td>P0</td></tr>
-          <tr><td>4</td><td class="wrap">Trang public <code>/inventory/:slug</code></td><td class="wrap">Header đại lý (shop, avatar, country, verified), dải Highlight ghim đầu, lưới item, nút WhatsApp.</td><td>P0</td></tr>
+          <tr><td>1</td><td class="wrap">My Inventory — Danh sách kho</td><td class="wrap">Tìm, pill <em>Hidden</em> / <em>Highlighted n/5</em>, bộ lọc (brand, New/Used, tiền tệ, khoảng giá, năm); nút Sort xoay vòng (mới thêm → giá tăng → giá giảm); Select + bulk (Renew · Highlight · Hide · Delete); phân trang 24/trang. Empty state dẫn vào Paste.</td><td>P0</td></tr>
+          <tr><td>2</td><td class="wrap">Form thêm / sửa item</td><td class="wrap">Đúng các trường: Reference (gợi ý masterfile), Ảnh, Brand, Màu mặt số, Năm, Tình trạng (New/Used), Giá + Tiền tệ (trống = POA), Ghi chú. Chỉ có nút Cancel. Mobile: toàn màn hình, Cancel/Save ghim đáy.</td><td>P0</td></tr>
+          <tr><td>3</td><td class="wrap">Hộp chia sẻ link</td><td class="wrap">QR hiện ngay, URL + Copy, gửi WhatsApp, cảnh báo link công khai, Đổi link (hỏi xác nhận) / Tắt; không có lượt xem. Mobile: bottom sheet, QR có Lưu ảnh / Chia sẻ ảnh.</td><td>P0</td></tr>
+          <tr><td>4</td><td class="wrap">Trang link <code>/inventory/:slug</code> (guest)</td><td class="wrap">Cùng bố cục Browse: dải Hot Deal, kho dealer được chia sẻ (Highlight ghim đầu), Following lưu trên máy; ô tìm dealer bị khoá. Chạy tốt ở bề rộng điện thoại.</td><td>P0</td></tr>
           <tr><td>5</td><td class="wrap">Trang link hết hiệu lực</td><td class="wrap">Thông báo thân thiện "Link kho không còn hiệu lực hoặc đã đổi", nút về trang chủ (410).</td><td>P0</td></tr>
-          <tr><td>6</td><td class="wrap">Khung dán &amp; Bảng review</td><td class="wrap">Textarea đếm live dòng/ký tự/block; bảng review có cờ cảnh báo từng dòng; mục "Không nhập được" có thể đóng/mở.</td><td>P1</td></tr>
-          <tr><td>7</td><td class="wrap">Tìm kiếm Partner</td><td class="wrap">Ô nhập SĐT + chọn quốc gia; hiển thị thẻ xem trước kết quả 5 trạng thái tra cứu.</td><td>P2</td></tr>
-          <tr><td>8</td><td class="wrap">Tab Partner Inventory</td><td class="wrap">Danh sách kho đã lưu, ngày cập nhật, huy hiệu "N mới", nút bỏ lưu nhanh.</td><td>P2</td></tr>
-          <tr><td>9</td><td class="wrap">Trung tâm Hot Deal</td><td class="wrap">Lưới thẻ deal rẻ nhất có tên đại lý; banner chân trang khi xem kho đối tác.</td><td>P2</td></tr>
+          <tr><td>6</td><td class="wrap">Khung dán &amp; Bảng review</td><td class="wrap">Đếm dòng / ký tự / hạn mức ngày; bảng review có cờ, Edit/Delete mỗi dòng; dòng bỏ qua chỉ hiện số lượng. Mobile: 2 màn (dán + Extract, rồi review dạng thẻ).</td><td>P1</td></tr>
+          <tr><td>7</td><td class="wrap">Browse Inventory</td><td class="wrap">Dải Hot Deal (lọc brand) · ô tìm tên/SĐT · hồ sơ dealer (Follow, WhatsApp) + bộ lọc + lưới item · sidebar Following (<em>Updated X ago</em>).</td><td>P2</td></tr>
+          <tr><td>8</td><td class="wrap">Hot Deal toàn màn hình (mobile)</td><td class="wrap">Từ <em>See all N ›</em>: ô tìm (ref, model, dealer), brand, sắp xếp, 1 item/dòng (Copy ref · Marketplace · WhatsApp), cuộn tải thêm.</td><td>P2</td></tr>
+          <tr><td>9</td><td class="wrap">Drawer Following (mobile)</td><td class="wrap">Mở từ nút menu header, badge = số đang Follow; ô tìm; mỗi dòng avatar, tên, verified, SĐT · N items, <em>Updated X ago</em>.</td><td>P2</td></tr>
+          <tr><td>10</td><td class="wrap">Thẻ item (dùng chung)</td><td class="wrap">Dòng 1 brand · năm · màu · tình trạng · ghi chú (cắt "…"); dòng 2 ref · giá; <em>Updated X ago</em> căn phải. Item Highlight dùng thẻ vàng.</td><td>P0</td></tr>
         </tbody>
       </table>
     </div>
@@ -1710,7 +1723,7 @@ erDiagram
           <span class="phase-name">Bóc tách Paste a Whole List</span>
           <span class="phase-when">Tuần 2–3 (30/09 → 07/10) · Tính năng đinh &amp; Trọng tâm rủi ro</span>
         </div>
-        <p>Endpoint extract không ghi DB trong <code>timedealer_data</code> · Cắt block client · Bảng review có cờ · Deduplication · Quota paste log.</p>
+        <p>Endpoint extract không ghi DB trong <code>timedealer_data</code> · Cắt block client · Bảng review (Edit/Delete từng dòng) · Đếm dòng bỏ qua · Quota paste log · Không gộp trùng.</p>
         <div class="out">→ <strong>Bàn giao:</strong> Đạt mục tiêu G1. Đóng gói sau Feature Flag; dogfood trên 5 danh sách thật trước khi mở.</div>
       </div>
 
@@ -1720,7 +1733,7 @@ erDiagram
           <span class="phase-name">Mạng lưới kết nối đối tác</span>
           <span class="phase-when">Tuần 3–4 (07/10 → 14/10)</span>
         </div>
-        <p>Tìm kho qua SĐT · Lưu/bỏ lưu kho · Tab Partner Inventory + nhãn "N mới" · Ghim Highlight ≤5 chặn backend · Tổng hợp Hot Deal · Lọc danh sách chặn.</p>
+        <p>Browse: một dealer mỗi lúc + ô tìm tên/SĐT + sidebar Following · Follow/Unfollow · <em>Updated X ago</em> trên dòng Following và thẻ item · Highlight ≤5 chặn backend · Dải Hot Deal lọc brand · Lọc danh sách chặn · Giao diện guest. App mobile: tab Inventory ở giữa, drawer Following, Hot Deal toàn màn hình, cuộn tải thêm.</p>
         <div class="out">→ <strong>Bàn giao:</strong> Khép kín vòng lặp sản phẩm (Core Product Loop).</div>
       </div>
 
@@ -1730,14 +1743,14 @@ erDiagram
           <span class="phase-name">Tích hợp hệ sinh thái &amp; Hoàn thiện</span>
           <span class="phase-when">Tuần 4 (14/10 → 18/10)</span>
         </div>
-        <p>Deep link Marketplace · Điền sẵn Auto Tracking · Analytics dashboard · Cảnh báo hàng cũ 14 ngày · Bộ đếm lượt xem · i18n EN/VN.</p>
+        <p>Deep link Marketplace · Analytics dashboard · Xếp sau hàng cũ 14 ngày · Empty/error state · i18n EN/VN.</p>
         <div class="out">→ <strong>Bàn giao:</strong> Đạt mục tiêu G6. Sẵn sàng theo dõi KPIs sau launch.</div>
       </div>
     </div>
 
     <h3>8.1 Hạng mục hoãn lại sau v1</h3>
     <p>
-      Upload ảnh riêng từng item · Link chia sẻ theo nhóm đối tác (D11) · Thông báo đẩy khi partner có hàng mới (D13) · Mời số điện thoại chưa có tài khoản · Console riêng trên <code>adminTimeDealer</code> (D12) · Chia sẻ link qua bot autoposting · So sánh giá kho với giá sàn.
+      Auto Tracking từ item · Lượt xem link cho chủ kho · Đếm item mới từ lần xem trước · Link chia sẻ theo nhóm đối tác (D11) · Thông báo đẩy khi partner có hàng mới (D13) · Mời số điện thoại chưa có tài khoản · Console riêng trên <code>adminTimeDealer</code> (D12) · Chia sẻ link qua bot autoposting · So sánh giá kho với giá sàn.
     </p>
 
     <h3>8.2 Kế hoạch dự phòng cắt giảm tiến độ</h3>
@@ -1773,9 +1786,9 @@ erDiagram
         <tbody>
           <tr><td>R1</td><td>Bộ extract không đọc được text dài do ngưỡng cắt bỏ im lặng (B1).</td><td><span class="p0">Nghiêm trọng</span></td><td>Cắt block client (≤80 dòng/1500 ký tự) + báo lỗi theo block + test Golden Corpus trước P1.</td></tr>
           <tr><td>R2</td><td>Dữ liệu kho rò rỉ vào phân tích thị trường Marketplace.</td><td><span class="p0">Nghiêm trọng</span></td><td>Chốt D1; viết API extract hoàn toàn không ghi DB; test tự động AC-10 trong CI/CD.</td></tr>
-          <tr><td>R3</td><td>Link kho hàng bị phát tán ngoài nhóm đối tác mong muốn.</td><td>Trung bình</td><td>Cảnh báo rõ trong hộp chia sẻ; nút Đổi/Tắt link tức thì; bộ đếm lượt xem; không in SĐT ra HTML.</td></tr>
-          <tr><td>R4</td><td>Dealer không cập nhật kho, dữ liệu mạng lưới bị cũ và sai lệch.</td><td>Cao</td><td>Gắn cờ hàng cũ sau 14 ngày; nút 1 chạm "Xác nhận toàn bộ còn hàng"; lấy độ tươi làm KPI.</td></tr>
-          <tr><td>R5</td><td>Bùng nổ chi phí gọi AI khi Dealer liên tục dán danh sách khổng lồ.</td><td>Cao</td><td>Giới hạn quota 5.000 dòng/ngày qua <code>inventory_paste_logs</code>; tài khoản Trial cấm dùng Paste (D7).</td></tr>
+          <tr><td>R3</td><td>Link kho hàng bị phát tán ngoài nhóm đối tác mong muốn.</td><td>Trung bình</td><td>Cảnh báo rõ trong hộp chia sẻ; nút Đổi/Tắt link tức thì; không in SĐT ra HTML.</td></tr>
+          <tr><td>R4</td><td>Dealer không cập nhật kho, dữ liệu mạng lưới bị cũ và sai lệch.</td><td>Cao</td><td>Hàng quá 14 ngày xếp sau; Renew đưa lên đầu; <em>Updated X ago</em> trên mọi thẻ; lấy độ tươi làm KPI.</td></tr>
+          <tr><td>R5</td><td>Bùng nổ chi phí gọi AI khi Dealer liên tục dán danh sách khổng lồ.</td><td>Cao</td><td>Giới hạn 8 000 ký tự/ngày qua <code>inventory_paste_logs</code>; tài khoản Trial cấm dùng Paste (D7).</td></tr>
           <tr><td>R6</td><td>Phụ thuộc chéo tiến độ bàn giao API của Data team.</td><td>Cao</td><td>Chốt hợp đồng API trong tuần 1; đội giao diện xây mock data để phát triển độc lập.</td></tr>
           <tr><td>R7</td><td>Áp lực 30 ngày cho 4 luồng việc trên 3 repository.</td><td>Trung bình</td><td>Phương án dự phòng: hoàn thành bàn giao P0 + P2 trước, giữ lại Paste trau chuốt thêm.</td></tr>
           <tr><td>R8</td><td>Lệch định dạng số điện thoại giữa các bảng dữ liệu.</td><td>Trung bình</td><td>Một hàm chuẩn hoá E.164 duy nhất ở client và server; truy vấn chéo cả <code>up_users</code> và <code>whatsapps</code>.</td></tr>
@@ -1784,7 +1797,7 @@ erDiagram
       </table>
     </div>
 
-    <h3>9.3 Bảng 13 quyết định chính sách (D1 – D13)</h3>
+    <h3>9.3 Bảng 17 quyết định chính sách (D1 – D17)</h3>
     <div class="scroll">
       <table>
         <thead><tr><th>Mã</th><th>Nội dung quyết định</th><th>Khuyến nghị chốt</th><th>Thẩm quyền</th><th>Hạn chốt</th></tr></thead>
@@ -1798,10 +1811,14 @@ erDiagram
           <tr><td>D7</td><td>Tài khoản dùng thử (Trial) có được dùng Paste không?</td><td><strong>Không.</strong> Paste tốn phí token AI; Trial chỉ thêm tay và chia sẻ link.</td><td>BOD</td><td>P1</td></tr>
           <tr><td>D8</td><td>Giá bán có bắt buộc không?</td><td><strong>Không bắt buộc (cho phép POA).</strong> Hàng hiếm cho phép thoả thuận.</td><td>BA</td><td>P0</td></tr>
           <tr><td>D9</td><td>Ngưỡng thời gian xác định hàng cũ tồn đọng?</td><td><strong>14 ngày không tương tác.</strong> Gắn cờ cảnh báo, không tự xoá.</td><td>BA + BOD</td><td>P1</td></tr>
-          <tr><td>D10</td><td>Trang public có hiển thị hàng đã bán (Sold) không?</td><td><strong>Có hiển thị trong 7 ngày có nhãn Sold.</strong> Tăng uy tín bán chạy.</td><td>BA</td><td>P1</td></tr>
+          <tr><td>D10</td><td>Trang public có hiển thị hàng đã bán (Sold) không?</td><td><strong>Đã đóng.</strong> v1 không có trạng thái Sold.</td><td>BA</td><td>—</td></tr>
           <tr><td>D11</td><td>Có hỗ trợ chia sẻ link phân nhóm đối tác không?</td><td><strong>Chưa hỗ trợ ở v1.</strong> Một kho - Một link; xem xét ở v2.</td><td>BOD</td><td>Sau v1</td></tr>
           <tr><td>D12</td><td>Công cụ kiểm duyệt nội dung thực hiện ở đâu?</td><td><strong>Strapi Admin Panel.</strong> Do <code>adminTimeDealer</code> chưa build được.</td><td>TEC</td><td>P2</td></tr>
-          <tr><td>D13</td><td>Thông báo khi partner có hàng mới?</td><td><strong>Chỉ nhãn đếm trên web ở v1.</strong> Chưa làm push notification.</td><td>BOD</td><td>Sau v1</td></tr>
+          <tr><td>D13</td><td>Thông báo khi partner có hàng mới?</td><td><strong>Không ở v1.</strong> Following chỉ ghi Updated X ago; digest để sau v1.</td><td>BOD</td><td>Sau v1</td></tr>
+          <tr><td>D14</td><td>Thêm tay mã không có trong gợi ý masterfile? Form không còn <em>Keep as typed</em>, nên mã đó chỉ vào được qua Paste.</td><td><strong>Cần chốt:</strong> mở lại đường "thêm như đã nhập", hoặc chấp nhận chỉ qua Paste.</td><td>BA</td><td>P0</td></tr>
+          <tr><td>D15</td><td>SĐT trên sidebar Following và header dealer ở giao diện guest?</td><td><strong>Khuyến nghị:</strong> chỉ hiện cho dealer đã đăng nhập; guest dùng nút WhatsApp.</td><td>BA + TEC</td><td>P0</td></tr>
+          <tr><td>D16</td><td>Màn dán mobile liệt kê dòng bỏ qua, trái quy tắc chỉ đếm.</td><td><strong>Khuyến nghị:</strong> chỉ đếm, cả web và mobile.</td><td>BA</td><td>P1</td></tr>
+          <tr><td>D17</td><td>Mở link chia sẻ trên điện thoại: trang web hay deep link vào app?</td><td><strong>Khuyến nghị:</strong> v1 mở trang web (chạy tốt ở bề rộng điện thoại); deep link app sau v1.</td><td>BA + TEC</td><td>P2</td></tr>
         </tbody>
       </table>
     </div>
@@ -1817,7 +1834,7 @@ erDiagram
           <tr><td>B4</td><td>Số điện thoại lưu rải rác ở 2 bảng (<code>up_users</code> và <code>whatsapps</code>).</td><td>Dùng chuẩn E.164 thống nhất và thực hiện truy vấn chéo ở cả 2 bảng.</td></tr>
           <tr><td>B5</td><td>Ứng dụng <code>adminTimeDealer</code> lỗi không build được.</td><td>Quản trị kho và xem log trực tiếp trên Strapi Admin Panel hiện có.</td></tr>
           <tr><td>B6</td><td>TimeDealer chưa từng có mặt đọc công khai nào không cần login.</td><td>Xây dựng route SSR độc lập, serializer whitelist chặt chẽ, rate limit theo IP.</td></tr>
-          <tr><td>B7</td><td>Masterfile suggest chỉ tìm theo prefix, mã lạ sẽ không có kết quả.</td><td>Cho phép lưu hợp lệ với <code>ref_mf = null</code>, ảnh placeholder và nhãn chưa đối chiếu.</td></tr>
+          <tr><td>B7</td><td>Masterfile suggest chỉ tìm theo prefix, mã lạ sẽ không có kết quả.</td><td>Cho phép lưu hợp lệ với <code>ref_mf = null</code>, ảnh placeholder, hiện ref như đã nhập.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1830,7 +1847,7 @@ erDiagram
       Bao gồm 12 sơ đồ mermaid tương tác và đầy đủ 9 cấu phần chuẩn PRD; bấm <em>Xem mã mermaid</em> dưới mỗi sơ đồ để copy mã nguồn sang Confluence, GitHub hoặc draw.io.
     </p>
     <p>
-      Đối chiếu: <code>timedealer_data/src/migration/migrate_schema_v2.py</code>, <code>apiTimeDealer/src/api/</code>, <code>OpenClaw_Project/task_dashboard/backend/prisma/schema.prisma</code>, <code>inventory-network-prd.md</code> và <code>data/Đề_xuất_tính_năng_Inventory.pdf</code>.
+      Đối chiếu: <code>timedealer_data/src/migration/migrate_schema_v2.py</code>, <code>apiTimeDealer/src/api/</code>, <code>OpenClaw_Project/task_dashboard/backend/prisma/schema.prisma</code>, <code>inventory-network-prd.md</code> và <code>data/technical-specs/Đề_xuất_tính_năng_Inventory.pdf</code>.
     </p>
   </footer>
 

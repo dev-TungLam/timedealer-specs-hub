@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inventory Network · Thiết kế giao diện (UI Design Spec)</title>
+<meta name="description" content="Bản thiết kế 9 màn hình bắt buộc của Inventory Network, dựng theo ngôn ngữ thiết kế đang chạy trên timedealer.io.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* ============ 1. Chrome tài liệu (theo PRD Portal) ============ */
+:root{
+  --ground:#f4f6f8; --surface:#fff; --surface-2:#eaedf1; --ink:#151920; --ink-2:#414a57; --ink-3:#6d7784;
+  --line:#dce0e6; --line-strong:#bfc6d0; --brass:#8a5f18; --brass-wash:#f7f1e4; --brass-border:#e2cfa7;
+  --blue:#1c5b96; --blue-wash:#eaf2fa; --blue-border:#b8d4f0; --good:#26614d; --good-wash:#e9f2ee; --good-border:#b8dcce;
+  --danger:#a12b20; --danger-wash:#fbeeec;
+  --shadow:0 1px 2px rgba(21,25,32,.05), 0 8px 24px -16px rgba(21,25,32,.25);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0f1217; --surface:#161a21; --surface-2:#1e232b; --ink:#e7eaef; --ink-2:#b2bbc8; --ink-3:#848f9e;
+  --line:#282e38; --line-strong:#3a424f; --brass:#dcae55; --brass-wash:#241d10; --brass-border:#4a3a1b;
+  --blue:#5ba2e6; --blue-wash:#13202e; --blue-border:#233e5c; --good:#74c3a0; --good-wash:#13241e; --good-border:#22473a;
+  --danger:#e8877a; --danger-wash:#2b1a17;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ground:#0f1217; --surface:#161a21; --surface-2:#1e232b; --ink:#e7eaef; --ink-2:#b2bbc8; --ink-3:#848f9e;
+  --line:#282e38; --line-strong:#3a424f; --brass:#dcae55; --brass-wash:#241d10; --brass-border:#4a3a1b;
+  --blue:#5ba2e6; --blue-wash:#13202e; --blue-border:#233e5c; --good:#74c3a0; --good-wash:#13241e; --good-border:#22473a;
+  --danger:#e8877a; --danger-wash:#2b1a17;}
+:root[data-theme="light"]{
+  --ground:#f4f6f8; --surface:#fff; --surface-2:#eaedf1; --ink:#151920; --ink-2:#414a57; --ink-3:#6d7784;
+  --line:#dce0e6; --line-strong:#bfc6d0; --brass:#8a5f18; --brass-wash:#f7f1e4; --brass-border:#e2cfa7;
+  --blue:#1c5b96; --blue-wash:#eaf2fa; --blue-border:#b8d4f0; --good:#26614d; --good-wash:#e9f2ee; --good-border:#b8dcce;
+  --danger:#a12b20; --danger-wash:#fbeeec;}
+
+/* ============ 2. Token sản phẩm — đo trực tiếp trên timedealer.io ============ */
+:root{
+  --td-navy:#003366;      /* pill/nút chính, tab active */
+  --td-ink:#022646;       /* tiêu đề item, heading */
+  --td-blue:#0768b0;      /* giá tiền, link */
+  --td-blue-wash:#eaf3fb;
+  --td-body:#161616;
+  --td-muted:#6b7a8c;
+  --td-ground:#f5f8fb;
+  --td-surface:#ffffff;
+  --td-line:#e4e9f0;
+  --td-green:#25d366;     /* CTA WhatsApp */
+  --td-amber:#b8862c;
+  --td-red:#c0362c;
+  --td-radius:16px;
+  --td-shadow:0 1px 2px rgba(2,38,70,.04), 0 10px 30px -18px rgba(2,38,70,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55;font-size:15px}
+
+.specs-hub-nav{position:sticky;top:0;z-index:1000;background:rgba(15,18,23,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(220,224,230,.15);color:#e7eaef;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+:root[data-theme="light"] .specs-hub-nav{background:rgba(255,255,255,.96);border-bottom:1px solid #dce0e6;color:#151920;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.specs-hub-inner{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.specs-hub-logo{font-weight:700;font-size:13.5px;color:var(--brass);text-decoration:none;display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid rgba(120,130,140,.3);white-space:nowrap}
+.specs-hub-tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1}
+.specs-tab-btn{color:inherit;opacity:.72;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap;font-size:12.5px}
+.specs-tab-btn:hover{opacity:1;background:rgba(127,140,155,.14)}
+.specs-tab-btn.active{opacity:1;background:var(--brass-wash);color:var(--brass);font-weight:600}
+.specs-tab-num{font-family:"IBM Plex Mono",monospace;opacity:.6;margin-right:4px}
+.specs-action-btn{font:inherit;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:inherit;cursor:pointer}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px 120px}
+header.doc{padding:52px 0 28px;border-bottom:1px solid var(--line)}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin:0 0 10px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+.lede{font-size:17px;color:var(--ink-2);max-width:74ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.meta span{font-size:12px;font-family:"IBM Plex Mono",monospace;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-3);background:var(--surface)}
+
+h2{font-size:24px;letter-spacing:-.015em;margin:64px 0 6px;scroll-margin-top:70px}
+h2 .num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--brass);display:block;margin-bottom:4px}
+h3{font-size:16.5px;margin:34px 0 8px}
+p{color:var(--ink-2)}
+a{color:var(--blue)}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.toc a{display:block;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:13.5px;box-shadow:var(--shadow)}
+.toc a:hover{border-color:var(--brass-border)}
+.toc .t{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-3);display:block}
+
+.note{border-left:3px solid var(--brass);background:var(--brass-wash);padding:12px 16px;border-radius:0 8px 8px 0;margin:20px 0;font-size:14px;color:var(--ink-2)}
+.note strong{color:var(--ink)}
+.note.warn{border-color:var(--danger);background:var(--danger-wash)}
+
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--ink-2)}
+tr:last-child td{border-bottom:none}
+
+.phase{font-family:"IBM Plex Mono",monospace;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid;vertical-align:middle;margin-left:8px}
+.p0{color:var(--danger);border-color:var(--danger);background:var(--danger-wash)}
+.p1{color:var(--brass);border-color:var(--brass-border);background:var(--brass-wash)}
+.p2{color:var(--blue);border-color:var(--blue-border);background:var(--blue-wash)}
+
+.canvas{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0 10px;overflow-x:auto}
+.mock{font-family:Manrope,system-ui,sans-serif;background:var(--td-ground);color:var(--td-body);border-radius:12px;
+  min-width:960px;box-shadow:0 10px 40px -20px rgba(2,38,70,.5);overflow:hidden;font-size:14px;line-height:1.45}
+.mock *{box-sizing:border-box}
+.cap{font-size:12.5px;color:var(--ink-3);margin:0 0 26px;font-style:italic}
+
+.m-top{display:flex;align-items:center;gap:26px;padding:14px 22px;background:#fff;border-bottom:1px solid var(--td-line)}
+.m-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;line-height:1.05;color:var(--td-ink);letter-spacing:.04em}
+.m-logo i{width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,#0768b0,#003366);display:block;flex:none}
+.m-nav{display:flex;gap:22px;margin:0 auto;font-size:14px;color:#3d4b5c;font-weight:500}
+.m-nav b{color:var(--td-blue);font-weight:700;border-bottom:2px solid var(--td-blue);padding-bottom:3px}
+.m-avatars{display:flex;gap:8px;align-items:center}
+.m-av{width:26px;height:26px;border-radius:50%;background:#eef2f7;display:block}
+.m-av.on{background:linear-gradient(140deg,#0768b0,#003366)}
+
+.m-subtabs{display:flex;gap:8px;padding:14px 22px 0}
+.m-pill{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:#3d4b5c;background:#fff;border:1px solid var(--td-line);white-space:nowrap}
+.m-pill.on{background:var(--td-navy);color:#fff;border-color:var(--td-navy)}
+
+.m-body{padding:16px 22px 26px}
+.m-card{background:var(--td-surface);border:1px solid var(--td-line);border-radius:var(--td-radius);box-shadow:var(--td-shadow)}
+.m-h1{font-size:26px;font-weight:800;color:var(--td-ink);margin:0;letter-spacing:-.01em}
+.m-sub{font-size:13px;color:var(--td-muted);margin:4px 0 0}
+.m-row{display:flex;align-items:center;gap:10px}
+.m-spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m-btn{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--td-navy);background:var(--td-navy);color:#fff;white-space:nowrap}
+.m-btn.sec{background:#fff;color:var(--td-navy)}
+.m-btn.wa{background:var(--td-green);border-color:var(--td-green);color:#fff}
+.m-btn.danger{background:#fff;border-color:var(--td-red);color:var(--td-red)}
+.m-btn.sm{padding:6px 12px;font-size:12px}
+.m-input{background:#fff;border:1px solid var(--td-line);border-radius:999px;padding:9px 14px;font-size:13px;color:var(--td-muted);flex:1}
+.m-tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.t-blue{background:var(--td-blue-wash);color:var(--td-blue)}
+.t-amber{background:#fdf3e2;color:#8a5f18}
+.t-red{background:#fbeeec;color:var(--td-red)}
+.t-green{background:#e8f7ee;color:#1a7f4b}
+.t-grey{background:#eef2f7;color:#5b6b7d}
+.t-star{background:#fff6e0;color:#8a5f18}
+
+.m-item{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid var(--td-line)}
+.m-item:last-child{border-bottom:none}
+.m-thumb{width:68px;height:68px;border-radius:10px;background:#eef2f7;flex:none;position:relative}
+.m-thumb.ph::after{content:"no image";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#9aa8b8}
+.m-ref{font-size:19px;font-weight:800;color:var(--td-ink);letter-spacing:-.01em}
+.m-facts{font-size:12.5px;color:var(--td-muted);margin-top:2px}
+.m-note{font-size:12.5px;color:#3d4b5c;margin-top:4px}
+.m-price{font-size:22px;font-weight:800;color:var(--td-blue);white-space:nowrap;text-align:right}
+.m-poa{font-size:15px;font-weight:700;color:var(--td-muted)}
+.m-hl{background:linear-gradient(90deg,#fffaf0,#fff);border-left:3px solid #d9a441}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mini{font-size:12px;color:var(--td-muted)}
+.m-field{background:#fff;border:1px solid var(--td-line);border-radius:10px;padding:8px 12px;font-size:13px}
+.m-field .lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--td-muted);font-weight:700}
+.m-field .val{color:var(--td-ink);font-weight:600}
+.m-field.ph .val{color:#aab6c4;font-weight:500}
+
+.m-th{display:grid;gap:8px;padding:9px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--td-muted);background:#f0f4f9;border-bottom:1px solid var(--td-line)}
+.m-tr{display:grid;gap:8px;padding:10px 14px;font-size:12.5px;border-bottom:1px solid var(--td-line);align-items:center}
+.cols{grid-template-columns:26px 46px 1.5fr 1fr .6fr .6fr 1fr 1.7fr}
+
+.annot{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.annot li{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:13.5px;color:var(--ink-2)}
+.annot b.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brass);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace}
+
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.sw div{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);font-size:11.5px;font-family:"IBM Plex Mono",monospace}
+.sw i{display:block;height:46px}
+.sw span{display:block;padding:7px 9px;color:var(--ink-2)}
+.sw b{display:block;color:var(--ink);font-family:"IBM Plex Sans",sans-serif;font-size:12px}
+
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}.wrap{padding:0 14px 80px}}
+</style>
+</head>
+<body>
+
+<nav class="specs-hub-nav" aria-label="Chuyển tài liệu">
+  <div class="specs-hub-inner">
+    <a href="index.html" class="specs-hub-logo"><span>TimeDealer</span><span style="font-size:11px;opacity:.7;font-weight:normal;">PRD Portal</span></a>
+    <div class="specs-hub-tabs">
+      <a href="index.html" class="specs-tab-btn"><span class="specs-tab-num">0</span> Hub Overview</a>
+      <a href="inventory-network.html" class="specs-tab-btn"><span class="specs-tab-num">1</span> Inventory Network</a>
+      <a href="inventory-network-ui.html" class="specs-tab-btn active"><span class="specs-tab-num">1b</span> Inventory UI</a>
+      <a href="in-app-chat.html" class="specs-tab-btn"><span class="specs-tab-num">2</span> In-App Chat</a>
+      <a href="suggestion-search.html" class="specs-tab-btn"><span class="specs-tab-num">3</span> Suggestion Search</a>
+      <a href="auth-whatsapp-otp.html" class="specs-tab-btn"><span class="specs-tab-num">4</span> WhatsApp OTP Auth</a>
+    </div>
+    <div class="specs-hub-actions"><button class="specs-action-btn" id="themeBtn" type="button">Giao diện</button></div>
+  </div>
+</nav>
+
+<div class="wrap">
+<header class="doc">
+  <p class="kicker">Inventory Network · UI Design Spec v1</p>
+  <h1>Thiết kế giao diện Inventory Network</h1>
+  <p class="lede">Mười màn hình theo §7.2 của PRD (web + app mobile), dựng bằng đúng ngôn ngữ thiết kế đang chạy trên
+  <a href="https://timedealer.io/marketplace" target="_blank" rel="noopener">timedealer.io</a> — không phát minh hệ thiết kế mới.
+  Mọi token màu, font, bo góc và dạng nút dưới đây đều đo trực tiếp từ storefront production ngày 22/09/2026,
+  nên phần lớn màn hình lắp được bằng component sẵn có của <code>timedealer-v2</code>.</p>
+  <div class="meta">
+    <span>Nguồn yêu cầu: inventory-network.html §7.2</span>
+    <span>PRD: data/technical-specs/inventory-network-prd.md</span>
+    <span>Hiện trạng đo: timedealer.io · 22/09/2026</span>
+    <span>Bản vẽ chuẩn: canvas Inventory Network UI</span>
+    <span>10 màn hình · P0 ×5 · P1 ×1 · P2 ×4</span>
+  </div>
+</header>
+
+<h2 id="toc"><span class="num">§0</span>Mục lục</h2>
+<ul class="toc">
+  <li><a href="#tokens"><span class="t">§1</span>Ngôn ngữ thiết kế hiện tại</a></li>
+  <li><a href="#nav"><span class="t">§2</span>Cấu trúc điều hướng</a></li>
+  <li><a href="#s1"><span class="t">Màn 1 · P0</span>My Inventory — danh sách kho</a></li>
+  <li><a href="#s2"><span class="t">Màn 2 · P0</span>Form thêm / sửa item</a></li>
+  <li><a href="#s3"><span class="t">Màn 3 · P0</span>Modal chia sẻ link</a></li>
+  <li><a href="#s4"><span class="t">Màn 4 · P0</span>Trang link /inventory/:slug (guest)</a></li>
+  <li><a href="#s5"><span class="t">Màn 5 · P0</span>Trang link hết hiệu lực</a></li>
+  <li><a href="#s6"><span class="t">Màn 6 · P1</span>Khung dán &amp; bảng review</a></li>
+  <li><a href="#s7"><span class="t">Màn 7 · P2</span>Browse Inventory (tìm dealer · 5 trạng thái)</a></li>
+  <li><a href="#s8"><span class="t">Màn 8 · P2</span>Following (sidebar / drawer)</a></li>
+  <li><a href="#s9"><span class="t">Màn 9 · P2</span>Hot Deal (dải web · toàn màn mobile)</a></li>
+  <li><a href="#s10"><span class="t">Màn 10 · P2</span>App mobile</a></li>
+  <li><a href="#states"><span class="t">§3</span>Ma trận trạng thái bắt buộc</a></li>
+  <li><a href="#handoff"><span class="t">§4</span>Bàn giao cho dev</a></li>
+</ul>
+
+<h2 id="tokens"><span class="num">§1</span>Ngôn ngữ thiết kế hiện tại (đo trên production)</h2>
+<p>Storefront dùng <b>Manrope</b> cho toàn bộ nội dung sản phẩm và <b>Radix Themes</b> (<code>rt-*</code>) cho layout.
+Bản vẽ chuẩn là canvas <a href="https://claude.ai/artifact/STAPY1H4JbPN5i7pGXUXzU" target="_blank" rel="noopener">Inventory Network UI</a>; mockup trong trang này là sơ đồ, bảng token dưới đây là nguồn màu và font.</p>
+
+<div class="sw">
+  <div><i style="background:#003366"></i><span><b>Navy / Primary</b>#003366<br>pill active, nút chính</span></div>
+  <div><i style="background:#022646"></i><span><b>Ink / Heading</b>#022646<br>mã ref, tiêu đề</span></div>
+  <div><i style="background:#0768b0"></i><span><b>Blue / Accent</b>#0768B0<br>giá tiền, link</span></div>
+  <div><i style="background:#25d366"></i><span><b>WhatsApp</b>#25D366<br>CTA liên hệ</span></div>
+  <div><i style="background:#f5f8fb"></i><span><b>Ground</b>#F5F8FB<br>nền trang</span></div>
+  <div><i style="background:#e4e9f0"></i><span><b>Line</b>#E4E9F0<br>viền thẻ, divider</span></div>
+  <div><i style="background:#6b7a8c"></i><span><b>Muted</b>#6B7A8C<br>meta, timestamp</span></div>
+  <div><i style="background:#b8862c"></i><span><b>Amber</b>#B8862C<br>highlight, cảnh báo mềm</span></div>
+</div>
+
+<table>
+<thead><tr><th>Thành phần</th><th>Giá trị đo được</th><th>Áp dụng cho Inventory</th></tr></thead>
+<tbody>
+<tr><td>Font</td><td><code>Manrope</code> 400/500/700/800 · body 16px · ref item 24px/700 · giá 28px/700</td><td>Giữ nguyên. Ref trong danh sách kho dùng 19–24px/800 tuỳ mật độ.</td></tr>
+<tr><td>Nút / pill</td><td><code>border-radius:999px</code>; active <code>#003366</code> chữ trắng; inactive nền trong</td><td>Sub-tab My Inventory / Browse Inventory, pill bộ lọc, bulk action.</td></tr>
+<tr><td>Thẻ</td><td>nền trắng, bo 12–16px, viền mảnh, shadow rất nhẹ</td><td>Thẻ item, thẻ kho partner, thẻ Hot Deal.</td></tr>
+<tr><td>CTA WhatsApp</td><td>viên thuốc xanh <code>#25D366</code>, icon + chữ trắng</td><td>Dùng lại y nguyên ở trang public và thẻ partner.</td></tr>
+<tr><td>Trang trạng thái toàn màn</td><td>tiêu đề lớn + phụ đề + 2 nút viên thuốc (outline + solid) trên nền gradient xanh nhạt — đang chạy ở <code>/posting</code></td><td>Chính là khuôn cho <a href="#s5">Màn 5 — link hết hiệu lực</a>.</td></tr>
+<tr><td>Sidebar phải</td><td>“Recently saved” — cột ~400px, ô search riêng</td><td>Khuôn sẵn cho sidebar Following ở <a href="#s8">Màn 8</a>.</td></tr>
+</tbody>
+</table>
+
+<div class="note"><strong>Storefront chỉ có light mode.</strong> Production không có dark theme, nên mọi mockup dưới đây cố định nền sáng. Chỉ khung tài liệu này đổi được Dark/Light.</div>
+
+<h2 id="nav"><span class="num">§2</span>Cấu trúc điều hướng</h2>
+<p>Thêm <b>một</b> mục cấp cao <code>Inventory</code> vào header (hiện có Home · Marketplace · Auto-Posting · About Us), với 2 sub-tab: <code>My Inventory</code> · <code>Browse Inventory</code>. Hot Deal là dải đầu Browse, không phải tab. Trang link dùng cùng app shell. App mobile: xem <a href="#s10">Màn 10</a>.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-top">
+    <div class="m-logo"><i></i><span>TIME<br>DEALER</span></div>
+    <div class="m-nav"><span>Home</span><span>Marketplace</span><b>Inventory</b><span>Auto-Posting</span><span>About Us</span></div>
+    <div class="m-avatars"><i class="m-av"></i><i class="m-av"></i><i class="m-av"></i><i class="m-av on"></i></div>
+  </div>
+  <div class="m-subtabs">
+    <span class="m-pill on">My Inventory</span><span class="m-pill">Browse Inventory</span>
+  </div>
+  <div class="m-body" style="padding-top:12px"><div class="mini">Sub-tab giữ nguyên hình dạng pill của bộ lọc “For sales / Want To Buy” trên Marketplace — không tạo kiểu tab mới.</div></div>
+</div></div>
+<p class="cap">Mục Inventory đặt ngay sau Marketplace: Inventory là nguồn cấp hàng cho Marketplace, không phải công cụ gửi tin như Auto-Posting.</p>
+
+<h2 id="s1"><span class="num">Màn hình 1</span>My Inventory — danh sách kho<span class="phase p0">P0</span></h2>
+<p>Yêu cầu §7.2: tìm · pill Hidden / Highlighted · bộ lọc · Sort một nút · Select + bulk · phân trang · empty state dẫn vào Paste.
+Phủ FR-1.9, FR-1.11, FR-1.13, FR-2.1, FR-4.1, FR-4.2, FR-5.1.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-top">
+    <div class="m-logo"><i></i><span>TIME<br>DEALER</span></div>
+    <div class="m-nav"><span>Home</span><span>Marketplace</span><b>Inventory</b><span>Auto-Posting</span><span>About Us</span></div>
+    <div class="m-avatars"><i class="m-av"></i><i class="m-av on"></i></div>
+  </div>
+  <div class="m-subtabs"><span class="m-pill on">My Inventory</span><span class="m-pill">Browse Inventory</span></div>
+
+  <div class="m-body">
+    <div class="m-spread" style="margin-bottom:14px">
+      <div>
+        <div class="m-h1">My Inventory</div>
+        <div class="m-sub">148 items · cập nhật 2 giờ trước · <span style="color:#0768b0;font-weight:600">Link đang bật</span></div>
+      </div>
+      <div class="m-row">
+        <span class="m-btn sec">Paste a list</span>
+        <span class="m-btn sec">+ Add item</span>
+        <span class="m-btn">Share link</span>
+      </div>
+    </div>
+
+    <div class="m-card" style="padding:12px 14px;margin-bottom:12px">
+      <div class="m-row" style="margin-bottom:10px">
+        <div class="m-input">Tìm theo mã ref, brand, ghi chú…</div>
+        <span class="m-pill">Hidden 2</span><span class="m-pill">Highlighted 4/5</span>
+        <span class="m-pill">Brand ⌄</span><span class="m-pill">New / Used ⌄</span><span class="m-pill">Tiền tệ ⌄</span><span class="m-pill">Giá ⌄</span><span class="m-pill">Năm ⌄</span>
+      </div>
+      <div class="m-spread" style="border-top:1px solid #e4e9f0;padding-top:10px">
+        <div class="m-row mini"><span class="m-btn sm">Done</span> <b style="color:#022646">3 đã chọn</b>
+          <span class="m-btn sm sec">Renew</span><span class="m-btn sm sec">Highlight</span><span class="m-btn sm sec">Hide</span><span class="m-btn sm danger">Delete</span><span>Select all 24 · Clear</span></div>
+        <div class="m-row mini"><span class="m-pill">Sort: Recently added</span></div>
+      </div>
+    </div>
+
+    <div class="m-card">
+      <div class="m-item m-hl">
+        <input type="checkbox" checked><div class="m-thumb"></div>
+        <div style="flex:1">
+          <div class="m-row"><span class="m-ref">126610LN-0001</span><span class="m-tag t-star">Highlight</span></div>
+          <div class="m-facts">Rolex · 2024 · black · new <span style="float:right">Updated 2h ago</span></div>
+          <div class="m-note">Note: full set, HK ready</div>
+          <div class="m-row mini" style="margin-top:8px;color:#0768b0"><span>Search in Marketplace</span>·<span>Edit</span>·<span>Copy ref</span></div>
+        </div>
+        <div style="text-align:right"><div class="m-price">HKD 118,000</div><div class="m-row" style="justify-content:flex-end;margin-top:8px"><span class="m-btn sm sec">Bỏ ghim</span><span class="m-btn sm sec">Sửa</span></div></div>
+      </div>
+
+      <div class="m-item">
+        <input type="checkbox"><div class="m-thumb ph"></div>
+        <div style="flex:1">
+          <div class="m-row"><span class="m-ref">5711/1A-014</span></div>
+          <div class="m-facts">Patek Philippe · 5/2026 · blue · used <span style="float:right">Updated 3 days ago</span></div>
+          <div class="m-note">Note: cert + service card</div>
+        </div>
+        <div style="text-align:right"><div class="m-poa">POA</div><div class="m-row" style="justify-content:flex-end;margin-top:8px"><span class="m-btn sm sec">Ghim</span><span class="m-btn sm sec">Sửa</span></div></div>
+      </div>
+
+    </div>
+
+    <div class="m-spread mini" style="margin-top:10px"><span>Showing 1–24 of 148 items</span><span>Previous · 1 2 3 … 7 · Next · Per page 24 ⌄ · Go to page</span></div>
+
+    <div class="m-card" style="margin-top:14px;padding:26px;text-align:center;border-style:dashed">
+      <div style="font-size:18px;font-weight:800;color:#022646">Kho của bạn đang trống</div>
+      <div class="mini" style="margin:6px 0 14px">Dán nguyên danh sách hàng từ WhatsApp — hệ thống tự bóc tách thành từng item để bạn duyệt lại.</div>
+      <div class="m-row" style="justify-content:center"><span class="m-btn">Paste a list</span><span class="m-btn sec">Thêm thủ công</span></div>
+      <div class="mini" style="margin-top:12px;font-family:monospace;background:#f0f4f9;border-radius:8px;padding:10px;display:inline-block;text-align:left">ROLEX<br>126610LN 2024 black new 118k<br>5711/1A blue used POA</div>
+    </div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Ba nút xếp theo tần suất dùng: <b>Paste a list</b> là đường chính (FR-1.1), <b>Add item</b> là đường dự phòng khi extractor chết (§8.8), <b>Share link</b> tô navy vì đó là mục tiêu kinh doanh G3.</span></li>
+  <li><b class="n">2</b><span>Dòng phụ đề chỉ ghi trạng thái link; <b>không hiện lượt xem</b>.</span></li>
+  <li><b class="n">3</b><span>Thanh công cụ: tìm · pill <code>Hidden</code> và <code>Highlighted 4/5</code> · hàng bộ lọc (brand, New/Used, tiền tệ, khoảng giá, năm, <em>Clear all</em>). Pill <code>Highlighted 4/5</code> cho thấy hạn mức highlight <em>trước khi</em> người dùng chạm trần — server vẫn chặn cái thứ 6 bằng <code>409 highlight_limit</code> (FR-4.1).</span></li>
+  <li><b class="n">4</b><span>Nút <b>Select</b> đứng đầu thanh bulk; tắt Select thì các nút mờ và thẻ không có checkbox, bật thì nút đổi thành <b>Done</b>. Bulk: Renew · Highlight · Hide · Delete (xoá mềm 30 ngày). Sort là <b>một nút</b> xoay vòng: mới thêm → giá tăng → giá giảm.</span></li>
+  <li><b class="n">5</b><span>Item highlight: nền vàng nhạt + viền trái vàng + nhãn <code>Highlight</code>, ghim đầu danh sách. Dùng đúng treatment này ở trang public (FR-4.2).</span></li>
+  <li><b class="n">6</b><span>Item không khớp masterfile vẫn vào kho bình thường (ảnh placeholder) — lưu đúng mã ref đã nhập, không gắn nhãn cảnh báo unverified gây giảm độ tin cậy.</span></li>
+  <li><b class="n">7</b><span>Không hiển thị tag đếm ngày chưa xác nhận; hàng tồn lâu chỉ xếp xuống dưới, <b>không bao giờ tự xoá</b> (FR-1.11). <b>Renew</b> đưa item lên đầu kho và link public. Thẻ: dòng 1 brand · năm · màu · tình trạng · ghi chú (cắt “…”), dòng 2 ref · giá, <em>Updated X ago</em> căn phải.</span></li>
+  <li><b class="n">8</b><span><b>POA</b> hiển thị bằng chữ xám chứ không phải số 0. Không có trạng thái Sold: hàng rời kho bằng Hide hoặc Delete.</span></li>
+  <li><b class="n">9</b><span>Empty state có <b>ví dụ dán thật</b> ngay trong khung — đây là phần hướng dẫn duy nhất người dùng thực sự đọc (§8.2).</span></li>
+  <li><b class="n">10</b><span>Phân trang: <em>Showing 1–24 of 148 items</em> · Previous · số trang · Next · <em>Per page</em> · <em>Go to page</em>. App mobile không phân trang (<a href="#s10">Màn 10</a>).</span></li>
+</ul>
+
+<h2 id="s2"><span class="num">Màn hình 2</span>Form thêm / sửa item<span class="phase p0">P0</span></h2>
+<p>Yêu cầu §7.2: đúng các trường Reference · Ảnh · Brand · Màu mặt số · Năm · Tình trạng · Giá + Tiền tệ · Ghi chú. Phủ FR-1.9, FR-1.10, FR-1.13.</p>
+
+<div class="canvas"><div class="mock" style="min-width:720px;max-width:760px;background:#e9eef4;padding:26px">
+  <div class="m-card" style="padding:20px">
+    <div class="m-spread" style="margin-bottom:16px">
+      <div><div style="font-size:20px;font-weight:800;color:#022646">Thêm item</div><div class="mini">Kho của bạn · 148/1000 item</div></div>
+    </div>
+
+    <div class="m-field" style="margin-bottom:10px"><div class="lab">Reference *</div><div class="val">126610</div></div>
+    <div class="m-card" style="margin:-8px 0 12px;padding:6px 0;box-shadow:0 12px 30px -18px rgba(2,38,70,.6)">
+      <div class="m-row" style="padding:7px 12px;background:#eaf3fb"><div class="m-thumb" style="width:30px;height:30px"></div><div><b style="color:#022646">126610LN-0001</b> <span class="mini">Rolex Submariner Date · black</span></div></div>
+      <div class="m-row" style="padding:7px 12px"><div class="m-thumb" style="width:30px;height:30px"></div><div><b style="color:#022646">126610LV-0002</b> <span class="mini">Rolex Submariner Date · green</span></div></div>
+    </div>
+
+    <div class="m-field ph" style="margin-bottom:10px;border-style:dashed"><div class="lab">Ảnh</div><div class="val">Chụp ảnh, dán hoặc chọn file · JPG/PNG ≤ 1 MB</div></div>
+    <div class="grid2" style="margin-bottom:10px">
+      <div class="m-field"><div class="lab">Brand</div><div class="val">Rolex ⌄ <span class="m-tag t-blue" style="margin-left:4px">tự điền</span></div></div>
+      <div class="m-field"><div class="lab">Màu mặt số</div><div class="val">black ⌄</div></div>
+    </div>
+    <div class="grid2" style="margin-bottom:10px">
+      <div class="m-field"><div class="lab">Năm · định dạng YYYY hoặc M/YYYY</div><div class="val">5/2026</div></div>
+      <div class="m-field"><div class="lab">Tình trạng</div><div class="m-row" style="margin-top:4px"><span class="m-pill on" style="padding:5px 14px">New</span><span class="m-pill" style="padding:5px 14px">Used</span></div></div>
+    </div>
+    <div class="grid2" style="margin-bottom:10px">
+      <div class="m-field"><div class="lab">Giá · để trống = POA</div><div class="val">118,000</div></div>
+      <div class="m-field"><div class="lab">Tiền tệ</div><div class="val">HKD ⌄</div></div>
+    </div>
+    <div class="m-field ph" style="margin-bottom:16px"><div class="lab">Ghi chú</div><div class="val">Full set, HK ready…</div></div>
+
+    <div class="m-spread">
+      <span class="mini">Số tiền nhập theo <b>đơn vị lớn</b> (118,000 = một trăm mười tám nghìn HKD).</span>
+      <div class="m-row"><span class="m-btn sec">Huỷ</span><span class="m-btn">Lưu item</span></div>
+    </div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Autocomplete gọi <code>/masterfile_v2/suggest</code>, mỗi gợi ý ghi ref · brand · collection. Không có dòng “dùng mã như đã nhập”; mã không khớp chỉ vào qua Paste (D14 chờ chốt).</span></li>
+  <li><b class="n">2</b><span>Brand tự điền khi ref khớp và gắn nhãn <code>tự điền</code>; vẫn sửa được bằng dropdown từ <code>/masterfile_v2/all_brands</code>.</span></li>
+  <li><b class="n">3</b><span>Ô năm nhận đúng hai dạng <code>YYYY</code> và <code>M/YYYY</code> như extractor, lưu thành cặp <code>release_date + precision</code>. <b>Tuyệt đối không ép về một ngày cụ thể</b> — đúng lỗi đã ghi trong <code>edg-inventory-ref-date-coercion.md</code>.</span></li>
+  <li><b class="n">4</b><span>Để trống giá là <b>POA</b> (FR-1.10), không có ô tick riêng; khi lưu <code>price = null</code>, không phải 0.</span></li>
+  <li><b class="n">5</b><span>Tiền tệ mặc định lấy từ <code>default_currency</code> của kho; câu nhắc “đơn vị lớn” đứng ngay cạnh nút lưu để không ai nhân 100 (D6).</span></li>
+  <li><b class="n">6</b><span>Bộ đếm <code>148/1000</code> hiện hạn mức item ngay từ đầu, không đợi tới lúc bị chặn.</span></li>
+  <li><b class="n">7</b><span><b>Ảnh:</b> 1 ảnh/item — kéo thả, dán từ clipboard hoặc chọn file; JPG/PNG ≤ 1 MB; ảnh mới thay ảnh cũ; chưa có ảnh thì dùng ảnh masterfile (FR-1.13).</span></li>
+  <li><b class="n">8</b><span>Chỉ đóng bằng <b>Huỷ</b>, không có nút Đóng. Sửa item mở cùng form, ref đã chọn sẵn, không hiện gợi ý. Mobile: toàn màn hình, Huỷ / Lưu ghim đáy, gợi ý ref mở ngay dưới ô.</span></li>
+</ul>
+
+<h2 id="s3"><span class="num">Màn hình 3</span>Modal chia sẻ link<span class="phase p0">P0</span></h2>
+<p>Yêu cầu §7.2: QR hiện ngay · URL + Copy · gửi WhatsApp · cảnh báo link công khai · Đổi / Tắt · không có lượt xem. Phủ FR-2.1, FR-2.6.</p>
+
+<div class="canvas"><div class="mock" style="min-width:680px;max-width:700px;background:#e9eef4;padding:26px">
+  <div class="m-card" style="padding:20px">
+    <div class="m-spread" style="margin-bottom:6px">
+      <div style="font-size:20px;font-weight:800;color:#022646">Chia sẻ kho hàng</div><span class="mini">Đóng</span>
+    </div>
+    <div class="mini" style="margin-bottom:16px">Ai có link đều xem được kho, <b>không cần tài khoản</b>.</div>
+
+    <div class="m-row" style="align-items:flex-start;gap:16px">
+      <div style="flex:1">
+        <div class="m-field" style="font-family:monospace;font-size:12.5px;word-break:break-all">timedealer.io/inventory/7Qk2m9XbVf4Lp0RtZa8Nce</div>
+        <div class="m-row" style="margin-top:10px"><span class="m-btn">Copy link</span><span class="m-btn wa">Gửi qua WhatsApp</span></div>
+      </div>
+      <div style="text-align:center">
+        <div style="width:118px;height:118px;border-radius:12px;background:repeating-conic-gradient(#022646 0 25%,#fff 0 50%) 0 0/14px 14px;border:6px solid #fff;box-shadow:0 10px 30px -18px rgba(2,38,70,.35)"></div>
+        <div class="mini" style="margin-top:6px">Quét trên điện thoại</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;background:#fdf3e2;border-left:3px solid #b8862c;border-radius:0 8px 8px 0;padding:11px 14px;font-size:12.5px;color:#5c4718">
+      <b>Đây là link công khai.</b> Người nhận có thể chuyển tiếp cho người khác. Trang public chỉ hiện tên shop, quốc gia và nút WhatsApp — <b>không hiện số điện thoại, email hay dữ liệu tài khoản</b>.
+    </div>
+
+    <div class="m-spread" style="margin-top:16px;border-top:1px solid #e4e9f0;padding-top:14px">
+      <div class="mini">Đang bật · tạo ngày 12/09/2026</div>
+      <div class="m-row"><span class="m-btn sm sec">Đổi link mới</span><span class="m-btn sm danger">Tắt chia sẻ</span></div>
+    </div>
+  </div>
+
+  <div class="m-card" style="padding:18px;margin-top:14px;border-color:#f0c9c4">
+    <div style="font-weight:800;color:#022646;margin-bottom:6px">Đổi sang link mới?</div>
+    <div class="mini" style="margin-bottom:12px">Link cũ sẽ <b>chết ngay lập tức</b>. Mọi đối tác đang giữ link cũ sẽ thấy trang “link không còn hiệu lực” và bạn phải gửi lại link mới. Không khôi phục được.</div>
+    <div class="m-row" style="justify-content:flex-end"><span class="m-btn sec">Giữ link hiện tại</span><span class="m-btn" style="background:#c0362c;border-color:#c0362c">Đổi link mới</span></div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Chia sẻ <b>mặc định tắt</b>. Lần đầu bấm <em>Share link</em> mới sinh slug 22 ký tự CSPRNG và bật <code>link_enabled</code> (§8.3, D4).</span></li>
+  <li><b class="n">2</b><span>Ba cách phát link đứng cạnh nhau: Copy, QR (dùng khi gặp trực tiếp / hội chợ), WhatsApp deep link <code>wa.me?text=</code> — dùng lại đúng CTA xanh sẵn có.</span></li>
+  <li><b class="n">3</b><span>Không hiển thị lượt xem hay thời điểm xem. QR hiện ngay khi mở hộp, không nằm sau nút. Mobile: bottom sheet trên My Inventory, QR có <em>Lưu ảnh</em> / <em>Chia sẻ ảnh</em>.</span></li>
+  <li><b class="n">4</b><span>Cảnh báo lộ link phải nói rõ <b>cái gì không bị lộ</b> — đây là rào cản niềm tin lớn nhất của dealer (§13).</span></li>
+  <li><b class="n">5</b><span>Đổi / Tắt link đều qua hộp xác nhận nói thẳng hậu quả, vì cả hai không hoàn tác được với người đang giữ URL cũ.</span></li>
+</ul>
+
+<h2 id="s4"><span class="num">Màn hình 4</span>Trang link <code>/inventory/:slug</code> (guest)<span class="phase p0">P0</span></h2>
+<p>Yêu cầu §7.2: cùng khung và bố cục Browse như dealer · dải Hot Deal · kho dealer được chia sẻ (Highlight ghim đầu) · Following lưu trên máy · ô tìm dealer bị khoá. Phủ FR-2.2, FR-2.3, FR-2.7, FR-3.6, FR-4.2.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-top">
+    <div class="m-logo"><i></i><span>TIME<br>DEALER</span></div>
+    <div class="m-nav"><span>Home</span><span>Marketplace</span><b>Inventory</b><span>Auto-Posting</span><span>About Us</span></div>
+    <div class="m-row"><span class="m-btn sm sec">Đăng nhập</span><span class="m-btn sm">Đăng ký</span></div>
+  </div>
+  <div class="m-subtabs"><span class="m-pill">My Inventory</span><span class="m-pill on">Browse Inventory</span></div>
+  <div class="m-body" style="padding-bottom:0">
+    <div class="m-card" style="padding:10px 14px;margin-bottom:10px;background:linear-gradient(90deg,#fffaf0,#fff);border-color:#e8d5ab"><div class="m-spread"><b style="color:#8a5f18">Hot Deal · live</b><span class="m-pill">All brands (37) ⌄</span></div><div class="mini">Dải thẻ Highlight của dealer đã xác minh</div></div>
+    <div class="m-row"><div class="m-input" style="opacity:.6">Tìm dealer theo tên shop hoặc SĐT (cần đăng nhập)</div></div>
+  </div>
+
+  <div style="background:linear-gradient(180deg,#eef5fc,#f5f8fb);padding:22px;border-bottom:1px solid #e4e9f0">
+    <div class="m-row" style="align-items:flex-start">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(140deg,#0768b0,#003366);flex:none"></div>
+      <div style="flex:1">
+        <div class="m-row"><span style="font-size:24px;font-weight:800;color:#022646">Keeve Watches</span><span class="m-tag t-blue">Verified</span><span class="m-tag t-grey">Hong Kong</span></div>
+        <div class="mini" style="margin-top:3px">148 items · cập nhật 2 giờ trước · WhatsApp only, 9:00–18:00 HKT</div>
+      </div>
+      <div class="m-row"><span class="m-btn wa">Liên hệ WhatsApp</span><span class="m-btn sec">Follow</span><span class="m-btn sec">Chia sẻ</span></div>
+    </div>
+  </div>
+
+  <div class="m-body">
+    <div class="m-row" style="margin-bottom:10px"><span style="font-weight:800;color:#8a5f18">Hàng nổi bật</span><span class="mini">4 item được đại lý ghim</span></div>
+    <div class="grid2" style="margin-bottom:20px">
+      <div class="m-card m-hl" style="padding:13px;display:flex;gap:12px">
+        <div class="m-thumb"></div>
+        <div style="flex:1"><div class="m-ref" style="font-size:17px">126610LN-0001</div><div class="m-facts">Rolex · 2024 · black · new</div><div class="m-note">Full set, HK ready</div></div>
+        <div style="text-align:right"><div class="m-price" style="font-size:18px">HKD 118,000</div><span class="m-btn sm wa" style="margin-top:8px;display:inline-block">WhatsApp</span></div>
+      </div>
+      <div class="m-card m-hl" style="padding:13px;display:flex;gap:12px">
+        <div class="m-thumb"></div>
+        <div style="flex:1"><div class="m-ref" style="font-size:17px">5167A-001</div><div class="m-facts">Patek Philippe · 2023 · white · used</div></div>
+        <div style="text-align:right"><div class="m-price" style="font-size:18px">USD 26,800</div><span class="m-btn sm wa" style="margin-top:8px;display:inline-block">WhatsApp</span></div>
+      </div>
+    </div>
+
+    <div class="m-spread" style="margin-bottom:10px">
+      <div class="m-row"><div class="m-input" style="max-width:320px">Tìm trong kho này…</div><span class="m-pill on">Mới nhất</span><span class="m-pill">Giá tăng dần</span></div>
+      <span class="mini">144 item khác · trang 1/3</span>
+    </div>
+
+    <div class="m-card">
+      <div class="m-item">
+        <div class="m-thumb"></div>
+        <div style="flex:1"><div class="m-ref">7118/1200A-011</div><div class="m-facts">Patek Philippe · 2025-09 · grey · new <span style="float:right">Updated 2 days ago</span></div>
+          <div class="m-row mini" style="margin-top:6px;color:#0768b0"><span>Copy ref</span>·<span>Search in Marketplace <i style="font-style:normal;color:#6b7a8c">(cần đăng nhập)</i></span></div></div>
+        <div style="text-align:right"><div class="m-price">HKD 874,000</div><span class="m-btn sm wa" style="margin-top:8px;display:inline-block">WhatsApp</span></div>
+      </div>
+      <div class="m-item">
+        <div class="m-thumb ph"></div>
+        <div style="flex:1"><div class="m-row"><span class="m-ref">5711/1A-014</span></div><div class="m-facts">Patek Philippe · 5/2026 · blue · used</div></div>
+        <div style="text-align:right"><div class="m-poa">Giá liên hệ</div><span class="m-btn sm wa" style="margin-top:8px;display:inline-block">WhatsApp</span></div>
+      </div>
+    </div>
+
+    <div class="m-card" style="margin-top:16px;padding:18px;text-align:center;background:linear-gradient(90deg,#f0f6fd,#fff)">
+      <b style="color:#022646">Bạn cũng là dealer?</b>
+      <span class="mini"> Tạo kho hàng của riêng bạn và chia sẻ bằng một đường link.</span>
+      <span class="m-btn sm" style="margin-left:10px">Tạo kho hàng miễn phí</span>
+    </div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Cùng app shell và bố cục Browse như dealer: dải Hot Deal (dealer đã xác minh), kho của dealer được chia sẻ, sidebar Following chỉ gồm dealer đã Follow trên máy. Chỉ ô tìm dealer bị khoá. <em>My Inventory</em> của guest là danh sách tính năng + <em>Đăng nhập</em> / <em>Tạo tài khoản</em> (§7.1).</span></li>
+  <li><b class="n">2</b><span>Header đại lý chỉ gồm các trường trong whitelist §11.2: tên shop, avatar, quốc gia, huy hiệu verified, contact note. <b>Số điện thoại không được in ra</b> — liên hệ đi qua nút WhatsApp.</span></li>
+  <li><b class="n">3</b><span>Dải Highlight ghim trên cùng, cùng treatment vàng như bên chủ kho, kèm chữ “được đại lý ghim” để người xem hiểu đây là chủ ý chứ không phải quảng cáo (FR-4.2).</span></li>
+  <li><b class="n">4</b><span>Hành động cần đăng nhập (<b>Search in Marketplace</b>) <b>vẫn hiện</b> kèm chữ <em>(cần đăng nhập)</em>; bấm vào mở login với <code>returnUrl</code> và chạy tiếp ngay sau khi đăng nhập (FR-3.6).</span></li>
+  <li><b class="n">5</b><span>Trang server-render, ngân sách TTFB ≤ 800 ms, phân trang 50 item, <code>noindex,nofollow</code> + <code>Referrer-Policy: no-referrer</code>.</span></li>
+  <li><b class="n">6</b><span>Kho rỗng hiển thị “Đại lý này chưa đăng hàng” — trạng thái bình thường, không phải lỗi.</span></li>
+  <li><b class="n">7</b><span><b>Follow</b> không cần tài khoản: lưu <code>localStorage</code> 14 ngày; từ ngày 10 sidebar báo <em>“Còn N ngày — tạo tài khoản để giữ”</em>; đăng ký thì chuyển vào tài khoản (FR-2.7).</span></li>
+  <li><b class="n">8</b><span>App mobile không có màn guest: link mở trên điện thoại là trang web này, phải dùng tốt ở bề rộng điện thoại.</span></li>
+</ul>
+
+<h2 id="s5"><span class="num">Màn hình 5</span>Trang link hết hiệu lực (410)<span class="phase p0">P0</span></h2>
+<p>Yêu cầu §7.2: thông báo thân thiện + nút về trang chủ. Phủ FR-2.4. Dùng lại đúng khuôn trang trạng thái đang chạy ở <code>/posting</code>.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-top"><div class="m-logo"><i></i><span>TIME<br>DEALER</span></div></div>
+  <div style="background:radial-gradient(circle at 50% 30%,#eaf3fd,#f7fbff);padding:80px 22px;text-align:center">
+    <div style="font-size:30px;font-weight:800;color:#022646;letter-spacing:-.02em">Link kho hàng này không còn hiệu lực</div>
+    <div class="mini" style="margin:10px 0 26px;font-size:14px">Đại lý có thể đã tắt chia sẻ hoặc đổi sang link mới. Hãy liên hệ trực tiếp với họ để nhận link cập nhật.</div>
+    <div class="m-row" style="justify-content:center"><span class="m-btn sec">Tìm kho theo số điện thoại</span><span class="m-btn" style="background:#0f1720;border-color:#0f1720">Về trang chủ</span></div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Trả <code>410 Gone</code> + <code>Cache-Control: no-store</code>. Một link đã tắt <b>không bao giờ</b> được phục vụ từ cache (FR-2.4).</span></li>
+  <li><b class="n">2</b><span>Không phân biệt “slug sai” / “đã tắt” / “đã đổi” trong nội dung hiển thị — cùng một trang, để không rò rỉ việc slug nào từng tồn tại.</span></li>
+  <li><b class="n">3</b><span>Nút phụ dẫn sang tìm kho theo số điện thoại: đường vòng hợp lệ duy nhất cho người đã biết đại lý.</span></li>
+  <li><b class="n">4</b><span>Dùng y nguyên bố cục trang trạng thái hiện có (tiêu đề lớn · phụ đề · nút outline + nút đen) — không thiết kế trang lỗi mới.</span></li>
+</ul>
+
+<h2 id="s6"><span class="num">Màn hình 6</span>Khung dán &amp; bảng review<span class="phase p1">P1</span></h2>
+<p>Yêu cầu §7.2: textarea đếm live dòng / ký tự / hạn mức ngày · bảng review có cờ, Edit / Delete mỗi dòng · dòng bỏ qua chỉ hiện số lượng. Phủ FR-1.1 → FR-1.7, FR-1.12.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-subtabs" style="padding-top:16px"><span class="m-pill on">My Inventory</span><span class="m-pill">Browse Inventory</span></div>
+  <div class="m-body">
+    <div class="m-h1" style="font-size:22px;margin-bottom:12px">Dán danh sách hàng</div>
+
+    <div class="grid2" style="align-items:start;gap:16px">
+      <div class="m-card" style="padding:14px">
+        <div style="background:#f7fafd;border:1px solid #e4e9f0;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;color:#3d4b5c;min-height:150px">
+          ROLEX<br>126610LN 2024 black new 118k<br>124300 blue new 82k<br>PATEK<br>5711/1A blue used POA<br>5167A white 2023 26.8k usd<br>Good morning all 🙏<br>WTB 116500LN white dial
+        </div>
+        <div class="m-spread" style="margin-top:10px">
+          <span class="mini"><b style="color:#022646">7</b> dòng · <b style="color:#022646">181</b> ký tự · <b style="color:#022646">1</b> block</span>
+          <span class="mini">Mỗi lần ≤ 200 dòng / 2 000 ký tự · hôm nay <b style="color:#022646">181 / 8 000</b> ký tự · reset 00:00 HKT</span>
+        </div>
+        <div class="m-row" style="margin-top:10px;justify-content:flex-end"><span class="m-btn sec">Xoá</span><span class="m-btn">Bóc tách</span></div>
+      </div>
+
+      <div>
+        <div class="m-card" style="padding:12px 14px;margin-bottom:10px">
+          <div class="m-spread"><b style="color:#022646;font-size:13px">Tiến độ bóc tách</b><span class="mini">block 1/1 · 3,2 s</span></div>
+          <div style="height:6px;border-radius:99px;background:#e8eef5;margin-top:8px;overflow:hidden"><i style="display:block;width:100%;height:100%;background:#0768b0"></i></div>
+          <div class="m-row mini" style="margin-top:8px;gap:8px"><span class="m-tag t-green">ok 1</span><span class="m-tag t-grey">too_long 0</span><span class="m-tag t-grey">not_dealer_message 0</span><span class="m-tag t-grey">error 0</span></div>
+        </div>
+        <div style="background:#fdf3e2;border-left:3px solid #b8862c;border-radius:0 8px 8px 0;padding:10px 13px;font-size:12.5px;color:#5c4718">
+          Chưa có gì được lưu. Duyệt xong bấm <b>Add to inventory</b> mới ghi vào kho.
+        </div>
+      </div>
+    </div>
+
+    <div class="m-card" style="margin-top:16px;overflow:hidden">
+      <div class="m-spread" style="padding:12px 14px;border-bottom:1px solid #e4e9f0">
+        <b style="color:#022646">Duyệt 4 item</b>
+        <div class="m-row mini"><span class="m-tag t-amber">1 brand suy ra</span><span class="m-tag t-amber">1 không khớp masterfile</span><span class="m-tag t-amber">1 không có giá</span></div>
+      </div>
+      <div class="m-th cols"><span>Chọn</span><span>Ảnh</span><span>Ref</span><span>Brand</span><span>Năm</span><span>T.trạng</span><span>Giá</span><span>Cờ · dòng gốc · Edit / Delete</span></div>
+
+      <div class="m-tr cols"><input type="checkbox" checked><div class="m-thumb" style="width:38px;height:38px"></div>
+        <b style="color:#022646">126610LN-0001 ⌄</b><span>Rolex</span><span>2024</span><span>new</span><span style="color:#0768b0;font-weight:700">118,000 HKD</span>
+        <span class="mini">— <code>126610LN 2024 black new 118k</code> <span style="color:#0768b0">Edit · Delete</span></span></div>
+
+      <div class="m-tr cols" style="background:#fffdf6"><input type="checkbox" checked><div class="m-thumb ph" style="width:38px;height:38px"></div>
+        <b style="color:#022646">124300 ⌄</b><span>Rolex <span class="m-tag t-amber">suy ra</span></span><span>—</span><span>new</span><span style="color:#0768b0;font-weight:700">82,000 HKD</span>
+        <span class="mini"><span class="m-tag t-amber">không khớp masterfile</span> <code>124300 blue new 82k</code></span></div>
+
+      <div class="m-tr cols"><input type="checkbox" checked><div class="m-thumb" style="width:38px;height:38px"></div>
+        <b style="color:#022646">5711/1A-014 ⌄</b><span>Patek Philippe</span><span>—</span><span>used</span><span class="m-poa" style="font-size:12.5px">POA</span>
+        <span class="mini"><span class="m-tag t-amber">không có giá</span> <code>5711/1A blue used POA</code></span></div>
+
+      <div class="m-tr cols"><input type="checkbox" checked><div class="m-thumb" style="width:38px;height:38px"></div>
+        <b style="color:#022646">5167A-001 ⌄</b><span>Patek Philippe</span><span>2023</span><span>—</span><span style="color:#0768b0;font-weight:700">26,800 USD</span>
+        <span class="mini">— <code>5167A white 2023 26.8k usd</code></span></div>
+
+      <div style="padding:11px 14px;background:#f7fafd;border-top:1px solid #e4e9f0">
+        <div class="m-spread"><b style="color:#022646;font-size:13px">2 dòng bị bỏ qua</b><span class="mini">chỉ hiện số lượng, không liệt kê</span></div>
+        <div class="m-row mini" style="margin-top:8px"><span>Brands found: Rolex 2 · Patek Philippe 2</span><span>· Check before adding: 3</span></div>
+      </div>
+
+      <div class="m-spread" style="padding:13px 14px;border-top:1px solid #e4e9f0">
+        <span class="mini">Rời trang bây giờ sẽ mất toàn bộ bản nháp.</span>
+        <div class="m-row"><span class="m-btn sec">Huỷ</span><span class="m-btn">Add to inventory (4)</span></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Bộ đếm <b>dòng / ký tự / block</b> chạy live ngay dưới textarea, kèm hạn mức còn lại trong ngày — người dùng thấy trần trước khi đâm vào nó (FR-1.12).</span></li>
+  <li><b class="n">2</b><span>Client cắt block ≤ 80 dòng / 1 500 ký tự, luôn cắt theo ranh giới dòng. Bảng tiến độ hiện kết quả <b>từng block</b> theo 4 trạng thái <code>ok / too_long / not_dealer_message / error</code> (FR-1.4, B1): một block hỏng không làm hỏng cả lần dán, và có nút <em>Retry block này</em>.</span></li>
+  <li><b class="n">3</b><span>Câu “chưa có gì được lưu” phải xuất hiện <em>trước</em> bảng review — đây là điều khiến dealer dám dán cả danh sách thật.</span></li>
+  <li><b class="n">4</b><span>Mỗi dòng review kèm <b>dòng gốc</b>. Câu hỏi “sao nó đọc ra thế này?” phải trả lời được ngay tại chỗ, không cần mở log.</span></li>
+  <li><b class="n">5</b><span>Cờ <code>brand suy ra</code> tô nền nguyên dòng — theo PRD đây là nguồn sai dữ liệu số một, do brand carry-over đứt ở ranh giới block (§8.1 bước 4). QA phải soi riêng cờ này.</span></li>
+  <li><b class="n">6</b><span>Ref là dropdown chọn lại trong ≤ 5 ứng viên masterfile; không khớp thì vẫn nhập được với <code>ref_mf = null</code>.</span></li>
+  <li><b class="n">7</b><span>Mỗi dòng review có <b>Edit</b> (mở form item trên bản nháp, không POST) và <b>Delete</b>. Không phát hiện trùng: mỗi dòng commit là item mới.</span></li>
+  <li><b class="n">8</b><span>Dòng bỏ qua (chào hỏi, WTB, không phải đồng hồ) chỉ hiện <b>số lượng</b>. Panel hiện thêm <em>Brands found</em> và <em>Check before adding</em> (dòng có cờ brand suy ra / không khớp masterfile / không có giá). Mobile: 2 màn — dán + Extract, rồi review mỗi item một thẻ.</span></li>
+  <li><b class="n">9</b><span>Nút commit mang theo số lượng. Sau khi lưu: toast <em>“Đã thêm 47 item · 9 bỏ qua”</em>.</span></li>
+</ul>
+
+<h2 id="s7"><span class="num">Màn hình 7</span>Browse Inventory — tìm dealer &amp; 5 trạng thái<span class="phase p2">P2</span></h2>
+<p>Yêu cầu §7.2: từ trên xuống — dải Hot Deal · một ô tìm (tên shop lọc danh bạ, SĐT chạy tra cứu) · kho của dealer đang chọn ở cột chính (hồ sơ + Follow + WhatsApp, bộ lọc, Sort, lưới 3 cột, phân trang) · sidebar Following bên phải. Mỗi lúc một dealer. Dưới đây là 5 trạng thái của tra cứu SĐT. Phủ FR-3.1, FR-3.2, FR-3.5, FR-3.7.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-subtabs" style="padding-top:16px"><span class="m-pill">My Inventory</span><span class="m-pill on">Browse Inventory</span></div>
+  <div class="m-body">
+    <div class="m-card" style="padding:16px;margin-bottom:16px">
+      <div style="font-weight:800;color:#022646;margin-bottom:4px">Tìm dealer</div>
+      <div class="mini" style="margin-bottom:12px">Tên shop, số WhatsApp hoặc số đăng ký — đều tra được.</div>
+      <div class="m-row"><span class="m-pill">+852 ⌄</span><div class="m-input">5263 5006</div><span class="m-btn">Tìm</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="m-card" style="padding:14px">
+        <div class="m-row" style="margin-bottom:8px"><span class="m-tag t-green">1 · Tìm thấy · đang chia sẻ</span></div>
+        <div class="m-row"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(140deg,#0768b0,#003366)"></div>
+          <div style="flex:1"><div class="m-row"><b style="color:#022646;font-size:16px">Don.S Watches</b><span class="m-tag t-blue">Verified</span></div><div class="mini">92 items · Updated 4h ago · HK</div></div></div>
+        <div class="mini" style="margin-top:10px">Mở thẳng kho ở cột chính — không có thẻ xem trước.</div>
+        <div class="m-row" style="margin-top:12px"><span class="m-btn">Follow</span><span class="m-btn wa">WhatsApp</span></div>
+      </div>
+
+      <div class="m-card" style="padding:14px">
+        <div class="m-row" style="margin-bottom:8px"><span class="m-tag t-amber">2 · Có tài khoản · chưa chia sẻ</span></div>
+        <div class="m-row"><div style="width:42px;height:42px;border-radius:50%;background:#e8eef5"></div>
+          <div style="flex:1"><b style="color:#022646;font-size:16px">Đại lý này chưa chia sẻ kho hàng</b><div class="mini">Hãy đề nghị họ bật link chia sẻ trong TimeDealer.</div></div></div>
+        <div class="mini" style="margin-top:12px;font-style:italic">Không hiện tên shop, không hiện số item — không rò rỉ gì về kho chưa chia sẻ.</div>
+      </div>
+
+      <div class="m-card" style="padding:14px">
+        <div class="m-row" style="margin-bottom:8px"><span class="m-tag t-blue">3 · Tìm thấy · kho rỗng</span></div>
+        <div class="m-row"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(140deg,#7aa6c9,#3c6690)"></div>
+          <div style="flex:1"><b style="color:#022646;font-size:16px">Marco Trading</b><div class="mini">0 item · chưa đăng hàng</div></div></div>
+        <div class="m-row" style="margin-top:12px"><span class="m-btn">Follow</span><span class="mini">Vẫn Follow được — bạn sẽ thấy ngay khi họ đăng hàng.</span></div>
+      </div>
+
+      <div class="m-card" style="padding:14px">
+        <div class="m-row" style="margin-bottom:8px"><span class="m-tag t-grey">4 · Chưa có trên TimeDealer</span></div>
+        <div><b style="color:#022646;font-size:16px">+852 5263 5006 chưa có trên TimeDealer</b>
+        <div class="mini" style="margin-top:4px">Kiểm tra lại mã quốc gia và số, hoặc thử số WhatsApp khác của họ.</div></div>
+      </div>
+
+      <div class="m-card" style="padding:14px">
+        <div class="m-row" style="margin-bottom:8px"><span class="m-tag t-blue">5 · Chính là số của bạn</span></div>
+        <div><b style="color:#022646;font-size:16px">Đây là kho của bạn</b>
+        <div class="mini" style="margin-top:4px">Mở <span style="color:#0768b0;font-weight:600">My Inventory</span> để quản lý.</div></div>
+      </div>
+
+      <div class="m-card" style="padding:14px;border-color:#f0c9c4">
+        <div class="m-row" style="margin-bottom:8px"><span class="m-tag t-red">Phụ · lỗi nhập liệu</span></div>
+        <div><b style="color:#022646;font-size:16px">Số điện thoại không hợp lệ</b>
+        <div class="mini" style="margin-top:4px">Nhập số không có số 0 đứng đầu, ví dụ <code>5263 5006</code> cho +852.</div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Ô nhập dùng lại <code>phoneCode.js</code> sẵn có; chuẩn hoá E.164 ở <b>cả client và server</b>.</span></li>
+  <li><b class="n">2</b><span>Tra cứu phải đối chiếu <b>cả</b> <code>up_users.username</code> <b>và</b> <code>whatsapps.whatsapp_phone</code> (B4). Một dealer có một số đăng nhập nhưng nhiều số WhatsApp, mà đối tác chỉ biết nhau qua số WhatsApp — chỉ tra <code>username</code> sẽ báo “chưa có trên TimeDealer” cho những tài khoản đang dùng sản phẩm hằng ngày. Đây là lỗi dễ mắc nhất của màn này.</span></li>
+  <li><b class="n">3</b><span>Trạng thái 2 <b>không</b> được lộ tên shop hay số item: có tài khoản nhưng chưa chia sẻ thì chỉ nói đúng một câu.</span></li>
+  <li><b class="n">4</b><span>Trạng thái 1 <b>không có thẻ xem trước</b>: kho dealer mở thẳng ở cột chính, header có <em>Follow</em> và <em>WhatsApp</em>. Dealer bị chặn bị lọc khỏi kết quả, không có dòng “blocked”.</span></li>
+  <li><b class="n">5</b><span>Ngân sách p95 ≤ 600 ms; lúc chờ dùng skeleton đúng hình thẻ kết quả, không dùng spinner giữa màn.</span></li>
+</ul>
+
+<h2 id="s8"><span class="num">Màn hình 8</span>Following — sidebar (web) / drawer (mobile)<span class="phase p2">P2</span></h2>
+<p>Yêu cầu §7.2: sidebar bên phải Browse — ô tìm trong danh sách Follow · mỗi dòng avatar, tên, verified, <code>SĐT · N items</code>, <em>Updated X ago</em> · dealer đang mở có viền chọn · <em>See all</em> mở danh sách đủ có Unfollow. Phủ FR-3.3, FR-3.4.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-subtabs" style="padding-top:16px"><span class="m-pill">My Inventory</span><span class="m-pill on">Browse Inventory</span></div>
+  <div class="m-body">
+    <div class="m-spread" style="margin-bottom:12px">
+      <div><div class="m-h1" style="font-size:22px">Following</div><div class="m-sub">18/100 dealer · sắp theo lần cập nhật gần nhất</div></div>
+      <div class="m-row"><div class="m-input" style="width:220px">Tìm trong Following…</div><span class="m-btn sec">See all</span></div>
+    </div>
+
+    <div class="m-card">
+      <div class="m-item">
+        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#0768b0,#003366);flex:none"></div>
+        <div style="flex:1"><div class="m-row"><b style="color:#022646;font-size:17px">Don.S Watches</b><span class="m-tag t-blue">Verified</span></div>
+          <div class="m-facts">+852 5263 5006 · 92 items <span style="float:right">Updated 2h ago</span></div></div>
+      </div>
+      <div class="m-item">
+        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#7aa6c9,#3c6690);flex:none"></div>
+        <div style="flex:1"><div class="m-row"><b style="color:#022646;font-size:17px">Keeve Watches</b><span class="mini">biệt danh: “Keeve HK”</span></div>
+          <div class="m-facts">+852 9123 4567 · 148 items <span style="float:right">Updated 4h ago</span></div></div>
+      </div>
+      <div class="m-item" style="background:#fafbfc">
+        <div style="width:44px;height:44px;border-radius:50%;background:#e8eef5;flex:none"></div>
+        <div style="flex:1"><div class="m-row"><b style="color:#6b7a8c;font-size:17px">Marco Trading</b><span class="m-tag t-grey">không còn chia sẻ</span></div>
+          <div class="m-facts">Đại lý đã tắt link. Dữ liệu cũ không còn xem được.</div></div>
+        <div class="m-row"><span class="m-btn sm sec">Unfollow</span></div>
+      </div>
+    </div>
+
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Mỗi dòng ghi <b><em>Updated X ago</em></b> lấy từ <code>last_item_update</code>. Không có huy hiệu “N mới”, nhãn <em>Recently updated</em>, <em>no stock yet</em> hay <em>active yesterday</em> (FR-3.4).</span></li>
+  <li><b class="n">2</b><span>Kho bị tắt chia sẻ <b>vẫn nằm trong danh sách</b> ở trạng thái xám kèm nút Unfollow. Không tự xoá hộ người dùng (§8.5 mục 6).</span></li>
+  <li><b class="n">3</b><span>Biệt danh (<code>nickname</code>) hiển thị cạnh tên shop — dealer gọi đối tác theo cách của họ.</span></li>
+  <li><b class="n">4</b><span>Hot Deal nằm ở dải đầu Browse, không đặt ở đây. Mobile: danh sách này là drawer trái mở từ nút menu header, badge = số đang Follow.</span></li>
+  <li><b class="n">5</b><span>Bố cục dòng mượn nguyên khối “Recently saved” đang chạy ở Marketplace nên không phát sinh component mới.</span></li>
+</ul>
+
+<h2 id="s9"><span class="num">Màn hình 9</span>Hot Deal — dải trong Browse (web) &amp; toàn màn hình (mobile)<span class="phase p2">P2</span></h2>
+<p>Yêu cầu §7.2: dải ngang đầu Browse, không phải tab hay trang riêng · header <em>Hot Deal · live</em> + một dropdown brand có số đếm · thẻ có tên dealer, WhatsApp, <em>Updated X ago</em> căn phải · không có nút ẩn dải. Phủ FR-4.3, FR-4.4, FR-4.5.</p>
+
+<div class="canvas"><div class="mock">
+  <div class="m-subtabs" style="padding-top:16px"><span class="m-pill">My Inventory</span><span class="m-pill on">Browse Inventory</span></div>
+  <div class="m-body">
+    <div class="m-spread" style="margin-bottom:12px">
+      <div><div class="m-h1" style="font-size:22px">Hot Deal · live</div><div class="m-sub">Highlight từ 18 dealer bạn đang Follow · làm mới mỗi 60 giây</div></div>
+      <div class="m-row"><span class="m-pill">All brands (37) ⌄</span><span class="mini">‹ ›</span></div>
+    </div>
+
+    <div class="m-card" style="padding:12px 14px;margin-bottom:12px;background:linear-gradient(90deg,#fffaf0,#fff);border-color:#e8d5ab">
+      <div class="m-spread"><div class="m-row"><span class="m-tag t-star">3 đại lý cùng ghim</span><b style="color:#022646">126610LN-0001</b><span class="mini">Rolex Submariner Date</span></div>
+        <span class="mini">rẻ nhất <b style="color:#0768b0;font-size:15px">HKD 112,000</b></span></div>
+      <div class="m-row mini" style="margin-top:8px;gap:14px">
+        <span>① Don.S · <b style="color:#0768b0">HKD 112,000</b></span>
+        <span>② Keeve · <b style="color:#0768b0">HKD 118,000</b></span>
+        <span>③ AV Watch · <b style="color:#0768b0">HKD 121,500</b></span>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="m-card" style="padding:13px">
+        <div class="m-thumb" style="width:100%;height:110px;margin-bottom:10px"></div>
+        <div class="m-ref" style="font-size:16px">5711/1A-014</div>
+        <div class="m-facts">Patek Philippe · 2024 · blue · new</div>
+        <div class="m-spread" style="margin-top:10px"><div class="m-price" style="font-size:18px">HKD 980,000</div><span class="m-btn sm wa">WhatsApp</span></div>
+        <div class="m-row mini" style="margin-top:9px;border-top:1px solid #e4e9f0;padding-top:9px"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(140deg,#0768b0,#003366)"></div><b style="color:#022646">Don.S Watches</b><span style="margin-left:auto">Updated 2h ago</span></div>
+      </div>
+      <div class="m-card" style="padding:13px">
+        <div class="m-thumb" style="width:100%;height:110px;margin-bottom:10px"></div>
+        <div class="m-ref" style="font-size:16px">116500LN-0001</div>
+        <div class="m-facts">Rolex · 2023 · white · used</div>
+        <div class="m-spread" style="margin-top:10px"><div class="m-price" style="font-size:18px">USD 28,400</div><span class="m-btn sm wa">WhatsApp</span></div>
+        <div class="m-row mini" style="margin-top:9px;border-top:1px solid #e4e9f0;padding-top:9px"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(140deg,#7aa6c9,#3c6690)"></div><b style="color:#022646">Keeve Watches</b><span style="margin-left:auto">Updated 5h ago</span></div>
+      </div>
+      <div class="m-card" style="padding:13px">
+        <div class="m-thumb ph" style="width:100%;height:110px;margin-bottom:10px"></div>
+        <div class="m-row"><span class="m-ref" style="font-size:16px">5167A-001</span></div>
+        <div class="m-facts">Patek Philippe · 5/2026 · white</div>
+        <div class="m-spread" style="margin-top:10px"><div class="m-poa">Giá liên hệ</div><span class="m-btn sm wa">WhatsApp</span></div>
+        <div class="m-row mini" style="margin-top:9px;border-top:1px solid #e4e9f0;padding-top:9px"><div style="width:20px;height:20px;border-radius:50%;background:#cfdae6"></div><b style="color:#022646">AV Watch Co.</b><span style="margin-left:auto">Updated 1d ago</span></div>
+      </div>
+    </div>
+
+    <div class="m-card" style="margin-top:16px;padding:26px;text-align:center;border-style:dashed">
+      <div class="mini">Hot Deal trống → dải thu lại một dòng: <b style="color:#022646">Follow thêm dealer</b>.</div>
+    </div>
+  </div>
+</div></div>
+
+<ul class="annot">
+  <li><b class="n">1</b><span>Mỗi thẻ <b>bắt buộc</b> mang tên đại lý ở chân thẻ — xuất xứ không bao giờ được mập mờ (§8.6).</span></li>
+  <li><b class="n">2</b><span>Khi nhiều đối tác cùng ghim một <code>ref_mf</code>, gom thành một dải so sánh xếp theo <code>usd_price</code> tăng dần. Đây chính là “deal rẻ nhất” mà §7.2 yêu cầu.</span></li>
+  <li><b class="n">3</b><span>Tính live với cache 60 giây cho mỗi người xem; bỏ highlight / ẩn / xoá là biến mất khỏi mọi Hot Deal trong vòng 60 s (FR-4.5). Không có bảng materialise ở v1.</span></li>
+  <li><b class="n">4</b><span>Loại trừ dealer bị chặn, link đã tắt, hàng ẩn và hàng xoá mềm (FR-4.4).</span></li>
+  <li><b class="n">5</b><span>Trần 100 thẻ, xếp theo <code>highlighted_at</code> giảm dần; ngân sách p95 ≤ 1,2 s với 20 đối tác.</span></li>
+  <li><b class="n">6</b><span>Web: mũi tên, vuốt và phím ← → chuyển một thẻ, thẻ kế ló 45%, cuộn hết tải thêm 24. Guest và tài khoản chưa có gói thấy Highlight của dealer đã xác minh. Thẻ: ảnh (nhãn <em>rẻ nhất trong N</em>, highlight) · brand + năm · màu · ref + giá · dealer (avatar, tên, verified, WhatsApp) · <em>Updated X ago</em>; không có nhãn tình trạng.</span></li>
+  <li><b class="n">7</b><span>Mobile: thẻ gọn + <em>See all N ›</em> mở toàn màn hình — ô tìm (ref, model, dealer), brand, sắp xếp (mới cập nhật · giá tăng · giá giảm), 1 item/dòng (Copy ref · Marketplace · WhatsApp), cuộn tải thêm. Không đặt Hot Deal trong feed Marketplace.</span></li>
+</ul>
+
+<h2 id="s10"><span class="num">Màn hình 10</span>App mobile<span class="phase p2">P2</span></h2>
+<p>Bản vẽ: canvas <a href="https://claude.ai/artifact/STAPY1H4JbPN5i7pGXUXzU" target="_blank" rel="noopener">Inventory Network UI</a>, boards 10a–10g.</p>
+<ul class="annot">
+  <li><b class="n">1</b><span>Thanh dưới: <code>Marketplace · Saved · Inventory · Notification · Account</code>. Inventory ở giữa, không có ổ khoá; Converter thành icon trên header Marketplace. Tài khoản chưa có gói thấy Hot Deal như guest, chỉ khoá ô tìm dealer.</span></li>
+  <li><b class="n">2</b><span>Trong tab: công tắc <code>My Inventory | Browse</code> (My Inventory bên trái), mở vào Browse.</span></li>
+  <li><b class="n">3</b><span>Browse, từ trên xuống: header + nút menu Following · dải Hot Deal (thẻ gọn, <em>See all N ›</em>) · ô tìm dealer · header dealer (<em>Following</em> / <em>WhatsApp</em>) · bộ lọc + Sort · item 1/dòng.</span></li>
+  <li><b class="n">4</b><span>Following: drawer trái từ nút menu, badge = số đang Follow, cùng dòng như <a href="#s8">Màn 8</a>. Hot Deal toàn màn hình: <a href="#s9">Màn 9</a>.</span></li>
+  <li><b class="n">5</b><span>Danh sách: 1 item/dòng, không đổi layout, item Highlight giữ thẻ vàng; cuộn tải thêm 24, có nút <em>Load 24 more</em>; không phân trang.</span></li>
+  <li><b class="n">6</b><span>Thêm / sửa item: toàn màn hình (<a href="#s2">Màn 2</a>). Chia sẻ: bottom sheet (<a href="#s3">Màn 3</a>). Dán: 2 màn (<a href="#s6">Màn 6</a>).</span></li>
+  <li><b class="n">7</b><span>Không có màn guest; guest mở trang web <code>/inventory/:slug</code> (<a href="#s4">Màn 4</a>).</span></li>
+</ul>
+
+<h2 id="states"><span class="num">§3</span>Ma trận trạng thái bắt buộc vẽ</h2>
+<p>Mỗi màn hình phải có đủ các trạng thái dưới đây mới coi là xong thiết kế. Đây là checklist nghiệm thu, không phải gợi ý.</p>
+<table>
+<thead><tr><th>Màn</th><th>Loading</th><th>Empty</th><th>Lỗi</th><th>Bị chặn quyền</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>1 · My Inventory</td><td>skeleton 5 dòng</td><td>khung dashed + ví dụ dán</td><td>banner “không tải được kho”, giữ thanh công cụ</td><td>gói hết hạn → banner nâng cấp, chỉ đọc</td><td>first paint ≤ 1,5 s với 300 item</td></tr>
+<tr><td>2 · Form item</td><td>spinner inline trong autocomplete</td><td>—</td><td>lỗi field đỏ ngay dưới ô</td><td>—</td><td>chạm trần 1 000 item → chặn ở nút lưu</td></tr>
+<tr><td>3 · Share modal</td><td>nút “Đang tạo link…”</td><td>chưa từng bật → chỉ một nút “Bật chia sẻ”</td><td>toast lỗi, giữ modal mở</td><td>—</td><td>QR render ở client, không gọi API ngoài</td></tr>
+<tr><td>4 · Public page</td><td>SSR, không có loading</td><td>“Đại lý này chưa đăng hàng”</td><td>Strapi chết → trang “tạm thời không truy cập được”, <b>không phải trang trắng</b></td><td>ô tìm dealer khoá; Search in Marketplace ghi (cần đăng nhập)</td><td>410 tách riêng ở màn 5</td></tr>
+<tr><td>5 · Link chết</td><td>—</td><td>—</td><td>—</td><td>—</td><td><code>410</code> + <code>no-store</code></td></tr>
+<tr><td>6 · Paste</td><td>progress theo từng block</td><td>textarea rỗng → nút Bóc tách mờ</td><td>block lỗi → nút Retry riêng từng block</td><td>hết quota ngày → <code>429</code> kèm giờ reset, vẫn cho thêm tay</td><td>extractor chết → tắt Paste + banner, giữ Add item</td></tr>
+<tr><td>7 · Browse</td><td>skeleton hình thẻ kết quả</td><td>chưa tìm → gợi ý cách nhập</td><td>5 trạng thái đã vẽ + số không hợp lệ</td><td>—</td><td>p95 ≤ 600 ms</td></tr>
+<tr><td>8 · Following</td><td>skeleton 3 dòng</td><td>“Chưa Follow dealer nào”</td><td>banner, giữ danh sách cache</td><td>—</td><td>trần 100 kho</td></tr>
+<tr><td>9 · Hot Deal</td><td>skeleton lưới</td><td>dải thu lại một dòng “Follow thêm dealer”</td><td>banner, ẩn dải</td><td>—</td><td>cache 60 s</td></tr>
+<tr><td>10 · App mobile</td><td>skeleton theo từng màn</td><td>như bản web</td><td>như bản web</td><td>chưa có gói → như guest, khoá ô tìm dealer</td><td>cuộn tải 24 + Load 24 more</td></tr>
+</tbody>
+</table>
+
+<div class="note warn"><strong>Ba thứ tuyệt đối không được xuất hiện trên trang public.</strong>
+Số điện thoại / email chủ kho · <code>raw_line</code>, <code>extract_payload</code>, <code>price_history</code> · hàng <code>hidden</code> hoặc đã xoá mềm.
+Phản hồi public phải do <b>serialiser tường minh</b> dựng, không dùng <code>populate</code> của Strapi — đó chính là đường mà email và số điện thoại rò ra (§11.2).</div>
+
+<h2 id="handoff"><span class="num">§4</span>Bàn giao cho dev</h2>
+<h3>Dùng lại, không dựng mới</h3>
+<table>
+<thead><tr><th>Thành phần Inventory</th><th>Lấy từ</th></tr></thead>
+<tbody>
+<tr><td>Thẻ item + định dạng giá</td><td><code>timedealer-v2/src/components/pages/marketPlace/itemExtract.js</code> (<code>formatPrice</code>)</td></tr>
+<tr><td>Bộ lọc pill, thanh search</td><td><code>marketPlace/header/*</code> — pill <code>#003366</code> đã có sẵn</td></tr>
+<tr><td>Sidebar Following (màn 8)</td><td><code>marketPlace/sidebar</code> + <code>saveList.js</code> (“Recently saved”)</td></tr>
+<tr><td>CTA WhatsApp</td><td>nút <code>wa.me</code> đang dùng trên thẻ marketplace</td></tr>
+<tr><td>Nhãn nút</td><td><b>Chữ, không emoji.</b> Mọi nút đều có nhãn chữ (<code>Ghim</code> / <code>Bỏ ghim</code> / <code>Sửa</code> / <code>Đóng</code>); nếu cần icon thì lấy từ bộ icon SVG của storefront đặt cạnh chữ. Trạng thái cần đăng nhập viết <em>(cần đăng nhập)</em>, không dùng hình ổ khoá. Cờ quốc gia dùng mã chữ (<code>HK</code>), không dùng emoji cờ.</td></tr>
+<tr><td>Ô nhập số điện thoại + cờ quốc gia</td><td><code>phoneCode.js</code></td></tr>
+<tr><td>Trang trạng thái toàn màn (màn 5)</td><td>bố cục trang <code>/posting</code> hiện tại</td></tr>
+<tr><td>Chuỗi ngôn ngữ EN/VN</td><td><code>@/lib/translations</code> — không thêm lớp i18n mới</td></tr>
+</tbody>
+</table>
+
+<h3>Checklist trước khi coi là xong thiết kế</h3>
+<table>
+<thead><tr><th>#</th><th>Hạng mục</th><th>Trạng thái</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>10 màn hình × các trạng thái ở §3</td><td>bản này phủ luồng chính; loading/lỗi còn phải vẽ</td></tr>
+<tr><td>2</td><td>App mobile (Màn 10) và trang link ở bề rộng điện thoại</td><td>app: canvas boards 10a–10g; trang link bản điện thoại còn phải vẽ</td></tr>
+<tr><td>3</td><td>Bản vẽ chuẩn</td><td>canvas Inventory Network UI</td></tr>
+<tr><td>4</td><td>Chuỗi VN/EN cho toàn bộ nhãn trong bản này</td><td>bản này viết sẵn tiếng Việt; cần đối chiếu bản EN</td></tr>
+<tr><td>5</td><td>Bộ icon (highlight, mục cần đăng nhập, cờ cảnh báo)</td><td>dùng bộ icon hiện có của storefront, không nhập bộ mới và <b>không dùng emoji</b></td></tr>
+</tbody>
+</table>
+
+<div class="note"><strong>Phạm vi bản này.</strong> Đây là thiết kế giao diện — bố cục, trạng thái và chữ hiển thị.
+Không đụng tới hợp đồng API (§10 PRD), mô hình dữ liệu (§9) hay 7 điểm chặn kỹ thuật B1–B7; các mockup chỉ tiêu thụ đúng những trường đã có trong hai phần đó.</div>
+
+</div>
+
+<script>
+(function(){
+  var b=document.getElementById('themeBtn');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var d=window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var now=document.documentElement.getAttribute('data-theme')||(d?'dark':'light');
+    document.documentElement.setAttribute('data-theme', now==='dark'?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>
