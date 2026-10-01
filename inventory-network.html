@@ -922,7 +922,7 @@
           <li><strong>Browse &amp; Follow:</strong> Danh bạ kho cho dealer đã đăng nhập; tìm theo tên shop hoặc SĐT (E.164); Follow/Unfollow; sidebar Following ghi <em>Updated X ago</em>.</li>
           <li><strong>Highlight &amp; Hot Deal:</strong> Ghim ≤5 item (chặn backend); dải Hot Deal trong Browse, lọc brand, rẻ nhất trước; loại trừ đại lý bị chặn.</li>
           <li><strong>Tích hợp hệ sinh thái:</strong> Deep link Marketplace search điền sẵn ref/giá.</li>
-          <li><strong>Guest:</strong> Mở link thấy cùng bố cục Browse như dealer, chỉ khoá ô tìm dealer; Follow lưu trên máy 14 ngày.</li>
+          <li><strong>Guest:</strong> Mở link thấy cùng bố cục Browse như dealer, chỉ khoá ô tìm dealer; Follow lưu trên máy, đăng ký thì chuyển sang tài khoản.</li>
           <li><strong>App mobile:</strong> Tab Inventory giữa thanh dưới, drawer Following, Hot Deal toàn màn hình; không có màn guest.</li>
           <li><strong>Quản trị:</strong> Quản lý dữ liệu trực tiếp trên Strapi Admin Panel.</li>
         </ul>
@@ -1028,7 +1028,7 @@
     <div class="story">
       <span class="story-id">US-06 [G3 · FR-2.2–2.3] Guest xem kho không ma sát</span>
       <p>Là khách nhận được link trong chat, tôi muốn mở link xem ngay danh sách và giá mà không cần đăng ký tài khoản.</p>
-      <div class="ac"><strong>AC:</strong> Trình duyệt không cookie mở xem đầy đủ ảnh, giá, nút WhatsApp; cùng bố cục Browse như dealer, chỉ ô tìm dealer bị khoá; Follow được (lưu trên máy 14 ngày, cảnh báo từ ngày 10); không popup chặn đăng nhập.</div>
+      <div class="ac"><strong>AC:</strong> Trình duyệt không cookie mở xem đầy đủ ảnh, giá, nút WhatsApp; cùng bố cục Browse như dealer, chỉ ô tìm dealer bị khoá; Follow được (lưu trên máy); không popup chặn đăng nhập.</div>
     </div>
 
     <div class="story">
@@ -1084,7 +1084,7 @@
           <tr><td><strong>FR-2.4</strong></td><td class="wrap">Link thu hồi trả về HTTP 410 Gone và <code>Cache-Control: no-store</code></td><td><span class="p0">P0</span></td><td>F4 · Revocation Guard</td></tr>
           <tr><td><strong>FR-2.5</strong></td><td class="wrap">Ngoài phạm vi v1: chủ kho không xem lượt xem link</td><td>—</td><td>—</td></tr>
           <tr><td><strong>FR-2.6</strong></td><td class="wrap">Chống cào dữ liệu: gắn thẻ <code>noindex,nofollow</code>, áp dụng rate limit theo IP</td><td><span class="p0">P0</span></td><td>F4 · Anti-Scraping</td></tr>
-          <tr><td><strong>FR-2.7</strong></td><td class="wrap">Guest Follow dealer của link đang mở; lưu <code>localStorage</code> 14 ngày (cảnh báo từ ngày 10); chuyển vào tài khoản khi đăng ký</td><td><span class="p1">P1</span></td><td>F4 · Guest Follow</td></tr>
+          <tr><td><strong>FR-2.7</strong></td><td class="wrap">Guest Follow dealer của link đang mở; lưu <code>localStorage</code>; chuyển vào tài khoản khi đăng ký</td><td><span class="p1">P1</span></td><td>F4 · Guest Follow</td></tr>
           <tr><td><strong>FR-3.1</strong></td><td class="wrap">Một ô tìm trong Browse: tên shop lọc danh bạ, số điện thoại chạy tra cứu SĐT</td><td><span class="p0">P0</span></td><td>F5 · Browse Search</td></tr>
           <tr><td><strong>FR-3.2</strong></td><td class="wrap">Chuẩn hoá E.164; tra cứu đồng thời cả <code>up_users</code> và <code>whatsapps</code> (B4)</td><td><span class="p0">P0</span></td><td>F5 · Phone Normalizer</td></tr>
           <tr><td><strong>FR-3.3</strong></td><td class="wrap">Follow / Unfollow kho đối tác (lưu dạng save/unsave); idempotent</td><td><span class="p0">P0</span></td><td>F5 · Follow Relation</td></tr>
@@ -1281,7 +1281,7 @@ flowchart TD
   SER --> Q4{"Kho có item active?"}
   Q4 -->|"Trống"| EMPTY["Dealer này hiện chưa đăng hàng — là trạng thái, không phải lỗi"]
   Q4 -->|"Có hàng"| PAGE["Bố cục Browse như dealer — Hot Deal + kho được chia sẻ, Highlight ghim đầu; ô tìm dealer khoá; noindex nofollow"]
-  PAGE --> FREE["Không cần tài khoản: Copy mã · WhatsApp · Chia sẻ · Follow lưu trên máy 14 ngày"]
+  PAGE --> FREE["Không cần tài khoản: Copy mã · WhatsApp · Chia sẻ · Follow lưu trên máy"]
   PAGE --> Q5{"Bấm Search in Marketplace?"}
   Q5 -->|"Chưa đăng nhập"| LOGIN["Đăng nhập kèm returnUrl về đúng slug"]
   LOGIN --> RESUME["Hành động tự chạy tiếp sau đăng nhập"]
