@@ -583,12 +583,12 @@
   <header class="masthead">
     <div class="eyebrow">Tài liệu yêu cầu chức năng &amp; Kỹ thuật · Marketplace &amp; Auto-Tracking</div>
     <h1>Hệ thống Tìm Kiếm Gợi Ý (Suggestion Search &amp; Masterfile Auto-Suggest)</h1>
-    <p class="standfirst">Đặc tả toàn diện cơ chế tìm kiếm gợi ý thời gian thực đa tầng (Next.js BFF &rarr; Strapi Gateway &rarr; Masterfile Elasticsearch) phục vụ tìm kiếm mã Reference, Thương hiệu, hỗ trợ ghim Auto-Tracking và tối ưu hóa chuyển đổi giao dịch.</p>
+    <p class="standfirst">Đặc tả toàn diện cơ chế tìm kiếm gợi ý thời gian thực đa tầng (Client Next.js &rarr; Strapi Gateway &rarr; Data service chấm điểm trên Masterfile) phục vụ tìm kiếm mã Reference, Thương hiệu, hỗ trợ ghim Auto-Tracking và tối ưu hóa chuyển đổi giao dịch.</p>
     <div class="meta">
       <div><b>Mã tài liệu</b> PRD-TD-SEARCH-01</div>
-      <div><b>Phiên bản</b> 1.1.0 (Live Codebase Aligned)</div>
-      <div><b>Ngày phê duyệt</b> 21/09/2026</div>
-      <div><b>Trạng thái</b> Approved / Ready for QA</div>
+      <div><b>Phiên bản</b> 1.2.0</div>
+      <div><b>Ngày cập nhật</b> 09/12/2026</div>
+      <div><b>Trạng thái</b> Chờ PO duyệt</div>
     </div>
   </header>
 
@@ -616,7 +616,7 @@
     </div>
 
     <ul>
-      <li><strong>Mục tiêu sản phẩm:</strong> Phản hồi danh sách gợi ý mẫu đồng hồ kèm hình ảnh thu nhỏ, thương hiệu và mã Ref chuẩn trong vòng &le; 100ms ngay khi người dùng gõ từ 1 ký tự.</li>
+      <li><strong>Mục tiêu sản phẩm:</strong> Phản hồi danh sách gợi ý mẫu đồng hồ kèm hình ảnh thu nhỏ, thương hiệu và mã Ref chuẩn trong vòng &le; 100ms ngay khi người dùng gõ từ 2 ký tự.</li>
       <li><strong>Điểm chạm tích hợp:</strong> Thanh tìm kiếm Header Marketplace (<code>SearchMarketPlace</code>), Trang chủ Home, Modal tạo quy tắc theo dõi tự động (<code>ModalCreateTrackingRule</code>), và Mobile App iOS/Android.</li>
       <li><strong>Giá trị mang lại:</strong> Rút ngắn 85% thời gian tìm kiếm sản phẩm, loại bỏ tỷ lệ tìm kiếm rỗng (Zero-Result), và thúc đẩy người dùng kích hoạt tính năng Theo Dõi Tự Động (Auto-Tracking).</li>
     </ul>
@@ -645,7 +645,7 @@
           <tr>
             <td><strong>Zero-Result Search Rate</strong></td>
             <td>&le; 2.5%</td>
-            <td>Tỷ lệ các lượt gõ tìm kiếm trả về danh sách rỗng (được giảm thiểu nhờ thuật toán Prefix &amp; N-gram matching).</td>
+            <td>Tỷ lệ các lượt gõ tìm kiếm trả về danh sách rỗng (được giảm thiểu nhờ khớp tiền tố, khớp gần đúng và khớp tên gọi).</td>
           </tr>
           <tr>
             <td><strong>Auto-Tracking Conversion</strong></td>
@@ -675,7 +675,7 @@
           <tr>
             <td><strong>End-to-End Latency (p95)</strong></td>
             <td>&le; 100 ms</td>
-            <td>Tra cứu Elasticsearch Index tối ưu + Redis In-Memory Caching trên BFF.</td>
+            <td>Chấm điểm trên bản Masterfile nạp sẵn trong bộ nhớ của Data service; mỗi lượt gõ chỉ đọc thêm dữ liệu của tối đa 5 mã trả về.</td>
           </tr>
           <tr>
             <td><strong>Debounce Threshold</strong></td>
@@ -683,14 +683,14 @@
             <td>Trì hoãn gửi request khi người dùng đang gõ phím liên tục, tránh nghẽn server.</td>
           </tr>
           <tr>
-            <td><strong>BFF SWR Deduplication</strong></td>
+            <td><strong>SWR Deduplication</strong></td>
             <td>100% deduplicated</td>
             <td>Thư viện SWR phía Next.js tự động gộp và cache các query trùng lặp trong bộ nhớ client.</td>
           </tr>
           <tr>
-            <td><strong>Elasticsearch Cluster Uptime</strong></td>
+            <td><strong>Data service (Masterfile) Uptime</strong></td>
             <td>&ge; 99.9%</td>
-            <td>Cơ chế Circuit Breaker tự động fallback về danh mục Brand tĩnh nếu ES gián đoạn.</td>
+            <td>Cơ chế Circuit Breaker tự động fallback về danh mục Brand tĩnh nếu Data service gián đoạn.</td>
           </tr>
         </tbody>
       </table>
@@ -712,9 +712,10 @@
         <tbody>
           <tr>
             <td>
-              • Tự động gợi ý mã Reference Number và Tên Thương hiệu (Brand) theo thời gian thực.<br>
-              • Popover hiển thị tối đa 10 kết quả chuẩn: Ảnh đại diện 56x56, Mã Ref tô đậm từ khóa, Tên Brand.<br>
-              • Tích hợp luồng Next.js BFF (<code>/api/suggest</code>) &rarr; Strapi Gateway (<code>/masterfile_v2/suggest</code>) &rarr; Backend Engine.<br>
+              • Tự động gợi ý mã Reference Number, tên gọi (biệt danh) trong Masterfile và Tên Thương hiệu (Brand) theo thời gian thực; gõ dở dang như "tiff" vẫn ra gợi ý.<br>
+              • Kết quả xếp theo điểm khớp, điểm cao nhất ở đầu danh sách (gõ <code>tiff 7010</code> thì mẫu khớp cả tên gọi lẫn mã xếp đầu).<br>
+              • Popover hiển thị tối đa 5 kết quả chuẩn: Ảnh đại diện 56x56, Mã Ref tô đậm từ khóa, Tên Brand.<br>
+              • Tích hợp luồng Client Next.js &rarr; Strapi Gateway (<code>/masterfile_v2/suggest-full-ref</code>) &rarr; Data service (<code>/masterfile_v2/suggest_full_ref</code>).<br>
               • Tích hợp nhanh tính năng Ghim Theo Dõi Giá (Auto-Tracking) trực tiếp từ popover gợi ý.<br>
               • Highlight từ khóa khớp chính xác và hỗ trợ Regex Escape an toàn.<br>
               • Điều hướng bằng chuột và bàn phím (Phím mũi tên, Enter, Escape).
@@ -780,46 +781,39 @@
     <!-- S1 -->
     <h3>5.1 S1 · Sơ đồ Kiến trúc luồng Tìm kiếm gợi ý đa tầng</h3>
     <figure class="dgm">
-      <figcaption><span class="dgm-id">S1</span> Kiến trúc Client Next.js &rarr; BFF &rarr; Strapi Gateway &rarr; Elasticsearch</figcaption>
+      <figcaption><span class="dgm-id">S1</span> Kiến trúc Client Next.js &rarr; Strapi Gateway &rarr; Data service (chấm điểm trên Masterfile)</figcaption>
       <div class="mmd-host"></div>
       <script type="text/plain" class="mmd-src">
 flowchart TB
   subgraph ClientApp["Tầng Trình Duyệt / Ứng Dụng (timedealer-v2)"]
-    INPUT["SearchMarketPlace Input"]
-    HOOK["useSWR('/api/suggest', searchKeyword)"]
-    AUTO["AutoComplete Popover Component"]
-  end
-
-  subgraph BFF["Tầng Next.js API Routes (BFF)"]
-    BFF_EP["POST /api/suggest"]
-    AUTH_CHECK{"Kiểm tra AccessToken Cookie?"}
+    INPUT["Ô tìm kiếm (Header, Home, Inventory, Auto-Tracking)"]
+    HOOK["ReferenceSuggest<br/>(Debounce 250ms)"]
+    AUTO["Popover gợi ý<br/>(tối đa 5 dòng)"]
   end
 
   subgraph Gateway["Tầng Strapi Headless CMS (apiTimeDealer)"]
-    WRAP["Controller: masterfileSuggestV2<br/>(wrap-api.js)"]
-    GW_ROUTE["POST /api/timedealer/masterfile_v2/suggest"]
+    GW_ROUTE["POST /api/timedealer/masterfile_v2/suggest-full-ref"]
+    CHECK{"Kiểm tra gói (check-package)?"}
+    WRAP["Controller: masterfileSuggestFullRef<br/>(wrap-api.js)<br/>q &ge; 2 ký tự, limit kẹp &le; 5"]
   end
 
-  subgraph DataEngine["Tầng Dữ Liệu & Tìm Kiếm (Data Processing Services)"]
-    ES_SERVICE["Go/Python Masterfile Service<br/>(backend_api / DATA_API_URL_2)"]
-    REDIS_CACHE[("Redis Cache<br/>Key: suggest:ref:limit")]
-    ES_INDEX[("Elasticsearch Index<br/>masterfile_v2")]
+  subgraph DataEngine["Tầng Dữ liệu (timedealer_data / DATA_API_URL_2)"]
+    DATA_EP["POST /masterfile_v2/suggest_full_ref<br/>(FastAPI, kẹp limit &le; 5)"]
+    SCORE["Chấm điểm: mã + màu + option (gồm tên gọi)<br/>trên Masterfile nạp sẵn trong bộ nhớ"]
+    MF_DB[("Postgres<br/>masterfile_v2")]
   end
 
-  INPUT -->|"Debounce 250ms"| HOOK
-  HOOK -->|"Fetch POST (ref, limit: 10)"| BFF_EP
-  BFF_EP --> AUTH_CHECK
-  AUTH_CHECK -->|"Hợp lệ"| GW_ROUTE
-  AUTH_CHECK -->|"Không có token"| ERR_AUTH["403 Must login"]
-  GW_ROUTE --> WRAP
-  WRAP -->|"Proxy HTTP Request"| ES_SERVICE
-  ES_SERVICE -->|"Check & Set Cache"| REDIS_CACHE
-  REDIS_CACHE -->|"Cache Hit"| ES_SERVICE
-  ES_SERVICE -->|"Prefix & Fuzzy Match"| ES_INDEX
-  ES_INDEX -.->|"Trả về mảng kết quả"| ES_SERVICE
-  ES_SERVICE -.->|"JSON response"| WRAP
-  WRAP -.->|"HTTP 200"| BFF_EP
-  BFF_EP -.->|"status: success, data: list"| HOOK
+  INPUT -->|"Gõ"| HOOK
+  HOOK -->|"POST { q, limit: 5 }"| GW_ROUTE
+  GW_ROUTE --> CHECK
+  CHECK -->|"Hợp lệ"| WRAP
+  CHECK -->|"Không hợp lệ"| ERR_AUTH["Từ chối"]
+  WRAP -->|"Proxy HTTP Request"| DATA_EP
+  DATA_EP --> SCORE
+  SCORE -->|"Đọc collection của tối đa 5 mã"| MF_DB
+  SCORE -.->|"items đã sắp theo score giảm dần"| DATA_EP
+  DATA_EP -.->|"JSON { items }"| WRAP
+  WRAP -.->|"HTTP 200 (lỗi Data service: 502)"| HOOK
   HOOK -->|"Render List & Highlight"| AUTO
       </script>
       <div class="dgm-actions"><button class="btn mmd-toggle" type="button">Xem mã mermaid</button></div>
@@ -836,21 +830,19 @@ sequenceDiagram
   autonumber
   actor U as Người dùng (Dealer)
   participant UI as Thanh Tìm Kiếm (AutoComplete.js)
-  participant BFF as Next.js BFF (/api/suggest)
-  participant API as Strapi Gateway (wrap-api.js)
-  participant ES as Elasticsearch Engine
+  participant API as Strapi Gateway (suggest-full-ref)
+  participant DATA as Data service (suggest_full_ref)
 
   U->>UI: Gõ ký tự "1266" vào ô tìm kiếm
   Note over UI: Trì hoãn Debounce 250ms
-  UI->>BFF: POST /api/suggest { ref: "1266", limit: 10 }
-  BFF->>BFF: Đọc AccessToken từ Cookies
-  BFF->>API: POST /masterfile_v2/suggest + Bearer Token
-  API->>ES: Truy vấn Elasticsearch (Prefix & N-gram Match "1266*")
-  ES-->>API: Trả về danh sách 10 mẫu đồng hồ (Rolex Submariner 126610LN...)
-  API-->>BFF: Trả về JSON { status: "success", data: list }
-  BFF-->>UI: Response JSON
+  UI->>API: POST /masterfile_v2/suggest-full-ref { q: "1266", limit: 5 }
+  API->>API: Kiểm tra gói, chuẩn hóa q và limit (tối đa 5)
+  API->>DATA: POST /masterfile_v2/suggest_full_ref { q: "1266", limit: 5 }
+  DATA->>DATA: Chấm điểm trên Masterfile, giữ tối đa 5 mã điểm cao nhất
+  DATA-->>API: Trả về tối đa 5 mẫu đồng hồ đã xếp theo điểm (Rolex Submariner 126610LN...)
+  API-->>UI: Response JSON { items }
   UI->>UI: Tô đậm từ khóa trùng khớp (Regex Ref 1266)
-  UI->>UI: Mở Popover hiển thị danh sách 10 dòng có ảnh và tên hãng
+  UI->>UI: Mở Popover hiển thị danh sách tối đa 5 dòng có ảnh và tên hãng
   
   alt Người dùng bấm vào 1 dòng gợi ý
     U->>UI: Click chọn "126610LN - Rolex"
@@ -881,7 +873,6 @@ stateDiagram-v2
   Fetching --> PopoverOpen: API trả về danh sách có dữ liệu
   Fetching --> ErrorState: Lỗi mạng / 500 Server Error
   
-  PopoverOpen --> PopoverOpen: Cuộn danh sách xem thêm
   PopoverOpen --> Selected: Người dùng Click chọn 1 mẫu
   PopoverOpen --> TrackTriggered: Người dùng bấm Track Text/Ref
   PopoverOpen --> Idle: Xóa trắng ô tìm kiếm / Bấm Escape / Click ngoài
@@ -922,7 +913,7 @@ flowchart TD
     <!-- 5.5 API Endpoints -->
     <h3>5.5 Đặc tả chi tiết API Endpoints</h3>
 
-    <h4>1. Next.js BFF Suggestion Endpoint</h4>
+    <h4>1. Gateway Suggestion Endpoint (Strapi)</h4>
     <div class="scroll">
       <table>
         <thead>
@@ -934,52 +925,53 @@ flowchart TD
         <tbody>
           <tr>
             <td><strong>Endpoint &amp; Phương thức</strong></td>
-            <td><code>POST /api/suggest</code> (tương ứng file <code>src/pages/api/suggest.js</code>)</td>
+            <td><code>POST /masterfile_v2/suggest-full-ref</code> (controller <code>masterfileSuggestFullRef</code>). Mọi nơi có ô gợi ý (Header, Home, Inventory, Auto-Tracking) dùng chung endpoint này.</td>
           </tr>
           <tr>
             <td><strong>Xác thực (Authentication)</strong></td>
-            <td>Bắt buộc đọc Cookie <code>StorageKeys.AccessToken</code>; nếu thiếu trả về HTTP <code>403 "must login"</code>.</td>
+            <td>Đi qua kiểm tra gói của Gateway (<code>check-package</code>).</td>
           </tr>
           <tr>
             <td><strong>Request Body (JSON)</strong></td>
             <td>
-              <code>{ "ref": "1266", "limit": 10 }</code><br>
-              • <code>ref</code> (string): Từ khóa mã số hoặc tên do client gõ.<br>
-              • <code>limit</code> (number, optional, mặc định 10): Số lượng gợi ý tối đa.
+              <code>{ "q": "tiff 7010", "limit": 5 }</code><br>
+              • <code>q</code> (string): Từ khóa mã số hoặc tên do client gõ; cắt còn tối đa 100 ký tự. Dưới 2 ký tự thì trả ngay <code>{ "items": [] }</code>, không gọi Data service.<br>
+              • <code>limit</code> (number, optional, mặc định 5, tối đa 5): Số lượng gợi ý tối đa. Giá trị lớn hơn 5 vẫn chỉ trả 5 mã, không báo lỗi. Không có tham số phân trang.
             </td>
           </tr>
           <tr>
             <td><strong>Proxy Forwarding</strong></td>
-            <td>Chuyển tiếp đến: <code>${process.env.NEXT_PUBLIC_API_URL}/masterfile_v2/suggest</code> kèm header <code>Authorization: Bearer ${accessToken}</code>.</td>
+            <td>Chuyển tiếp đến <code>DATA_API_URL_2/masterfile_v2/suggest_full_ref</code> với <code>q</code> và <code>limit</code> đã chuẩn hóa, thời gian chờ tối đa 10 giây.</td>
           </tr>
           <tr>
             <td><strong>Response Body thành công (200)</strong></td>
             <td>
               <pre style="margin: 0; font-size: 11.5px; font-family: 'IBM Plex Mono', monospace;">
 {
-  "status": "success",
-  "data": [
+  "items": [
     {
-      "ref": "126610LN",
-      "brand": "Rolex",
-      "model": "Submariner Date",
-      "image": "https://img.timedealer.io/watches/rolex/126610ln.png"
-    },
-    {
-      "ref": "126610LV",
-      "brand": "Rolex",
-      "model": "Submariner Date Kermit/Starbucks",
-      "image": "https://img.timedealer.io/watches/rolex/126610lv.png"
+      "full_ref": "&lt;mã đầy đủ&gt;",
+      "ref": "&lt;mã&gt;",
+      "brand": "&lt;thương hiệu&gt;",
+      "collection": "&lt;dòng sản phẩm&gt;",
+      "image": "&lt;URL ảnh&gt;",
+      "color": "&lt;màu mặt số&gt;",
+      "score": &lt;điểm khớp&gt;
     }
   ]
 }</pre>
+              Mảng <code>items</code> đã sắp theo <code>score</code> giảm dần, tối đa 5 phần tử.
             </td>
+          </tr>
+          <tr>
+            <td><strong>Lỗi</strong></td>
+            <td>Data service không trả lời: HTTP <code>502</code> kèm thông báo "Search service unavailable"; client hiển thị trạng thái lỗi của popover.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h4>2. Backend Masterfile Engine Endpoint</h4>
+    <h4>2. Data Service Endpoint (Masterfile)</h4>
     <div class="scroll">
       <table>
         <thead>
@@ -991,61 +983,83 @@ flowchart TD
         <tbody>
           <tr>
             <td><strong>Endpoint nội bộ</strong></td>
-            <td><code>POST /masterfile_v2/suggest</code> (cung cấp bởi <code>DATA_API_URL_2</code>)</td>
+            <td><code>POST /masterfile_v2/suggest_full_ref</code> (cung cấp bởi <code>DATA_API_URL_2</code>), chỉ Gateway gọi; không mở ra ngoài.</td>
           </tr>
           <tr>
-            <td><strong>Thuật toán truy vấn ES</strong></td>
+            <td><strong>Cách chấm điểm</strong></td>
             <td>
-              Sử dụng <strong>Multi-match Query</strong> kết hợp <strong>Prefix Matching</strong> và <strong>Edge N-gram</strong>:<br>
-              • Khớp trường <code>ref_no.edge_ngram</code> với boost factor = 3.0.<br>
-              • Khớp trường <code>brand_name</code> với boost factor = 1.5.<br>
-              • Áp dụng <code>fuzziness: "AUTO"</code> cho phép sai lệch tối đa 1 ký tự khi độ dài chuỗi &gt; 4.
+              Chấm điểm trên bản Masterfile nạp sẵn trong bộ nhớ, dùng chung cách chấm điểm với tìm kiếm mã:<br>
+              • Điểm mã chiếm 75%: khớp tiền tố, khớp gần đúng và khớp phần số của mã.<br>
+              • Điểm màu mặt số chiếm 15%, điểm option chiếm 10%.<br>
+              • Tên gọi (Tiffany, Pepsi, Batman...) nằm trong cột option của Masterfile, lẫn với màu, dây và chất liệu. Từ gõ khớp tên gọi, kể cả gõ dở từ 3 ký tự như "tiff", được tính vào điểm option và không bị coi là một phần của mã. Ngưỡng 3 ký tự và tỷ trọng là giá trị khởi điểm, chỉnh khi thử với các câu mẫu ở dòng "Xếp hạng theo điểm".<br>
+              • Danh sách tên gọi dùng cho gợi ý và cho bước tách tin đăng lấy chung một nguồn; không giữ hai danh sách riêng.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Xếp hạng theo điểm</strong></td>
+            <td>
+              • Mẫu khớp cả tên gọi lẫn mã có điểm cao hơn mẫu chỉ khớp mã.<br>
+              • Ví dụ gõ <code>tiff 7010</code>: mẫu 7010G-013 (mang tên Tiffany, mã 7010) xếp đầu; các mã 7010 khác xếp sau.<br>
+              • Điểm bằng nhau thì xếp ổn định: cùng một chuỗi gõ luôn ra cùng một thứ tự.<br>
+              • Danh sách trả về đã sắp theo điểm giảm dần; client giữ nguyên thứ tự, không sắp lại.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Giới hạn số kết quả (chống thu thập dữ liệu)</strong></td>
+            <td>
+              • Mỗi lượt gõ trả tối đa 5 mã. Data service tự kẹp <code>limit</code> về 5 và không tin giá trị Gateway gửi sang.<br>
+              • Tham số <code>limit</code> lớn hơn 5 vẫn chỉ trả 5 mã.<br>
+              • Endpoint gợi ý cũ (<code>/masterfile_v2/suggest</code>, <code>/masterfile/suggest</code>) không được trả quá 5 mã; ô tìm kiếm không dùng chúng nữa.<br>
+              • Không có phân trang hay offset: muốn thấy mã khác, người dùng gõ cụ thể hơn.
             </td>
           </tr>
           <tr>
             <td><strong>Thời gian phản hồi</strong></td>
-            <td>&le; 45ms trên cụm Elasticsearch nội bộ.</td>
+            <td>Mục tiêu p95 &le; 100 ms đo từ client (mục 2.2).</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- 5.6 Cấu trúc dữ liệu Elasticsearch -->
-    <h3>5.6 Cấu trúc dữ liệu Schema Elasticsearch (Masterfile Index)</h3>
+    <!-- 5.6 Dữ liệu Masterfile dùng cho gợi ý -->
+    <h3>5.6 Dữ liệu Masterfile dùng cho gợi ý</h3>
+    <p>Gợi ý đọc từ bảng <code>masterfile_v2</code> (Postgres), đã nạp sẵn vào bộ nhớ của Data service.</p>
     <div class="scroll">
       <table>
         <thead>
           <tr>
-            <th>Tên trường (Field)</th>
-            <th>Kiểu dữ liệu ES</th>
-            <th>Mục đích &amp; Cấu hình Analyzer</th>
+            <th>Trường (Field)</th>
+            <th>Vai trò trong gợi ý</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><code>ref</code></td>
-            <td><code>keyword</code> / <code>text</code></td>
-            <td>Mã Reference chuẩn quốc tế. Cấu hình <code>edge_ngram_analyzer</code> (min_gram: 2, max_gram: 15) để tìm kiếm khi gõ dở dang.</td>
+            <td><code>full_ref</code>, <code>ref</code></td>
+            <td>Mã Reference chuẩn. Phần chính của điểm khớp (75%); <code>full_ref</code> là mã đầy đủ trả về cho client.</td>
           </tr>
           <tr>
             <td><code>brand</code></td>
-            <td><code>text</code> &amp; <code>keyword</code></td>
-            <td>Tên thương hiệu (Rolex, Patek Philippe, Audemars Piguet, Omega...). Phục vụ lọc và hiển thị.</td>
+            <td>Tên thương hiệu (Rolex, Patek Philippe, Audemars Piguet, Omega...). Hiển thị ở dòng 2 của mục gợi ý.</td>
           </tr>
           <tr>
-            <td><code>model</code></td>
-            <td><code>text</code></td>
-            <td>Tên dòng sản phẩm (Submariner, Daytona, Nautilus, Royal Oak...).</td>
+            <td><code>collection</code></td>
+            <td>Tên dòng sản phẩm (Submariner, Daytona, Nautilus, Royal Oak...). Đọc từ bảng cho tối đa 5 mã trả về.</td>
+          </tr>
+          <tr>
+            <td><code>color</code></td>
+            <td>Màu mặt số. Tham gia điểm (15%) và trả về cho client.</td>
+          </tr>
+          <tr>
+            <td><code>option</code></td>
+            <td>Dây, chất liệu và tên gọi của mẫu (Tiffany, Pepsi, Batman...); một mẫu có thể có nhiều tên gọi. Tham gia điểm (10%).</td>
           </tr>
           <tr>
             <td><code>image</code></td>
-            <td><code>keyword</code></td>
-            <td>Đường dẫn URL ảnh sản phẩm đã cắt nền (PNG) tối ưu hóa kích thước cho thumbnail.</td>
+            <td>Đường dẫn ảnh sản phẩm đã cắt nền, dùng cho thumbnail.</td>
           </tr>
           <tr>
-            <td><code>search_weight</code></td>
-            <td><code>integer</code></td>
-            <td>Hệ số ưu tiên hiển thị. Mẫu đồng hồ phổ biến / giao dịch nhiều sẽ có trọng số cao để xuất hiện đầu danh sách.</td>
+            <td><code>score</code> (chỉ có trong kết quả trả về)</td>
+            <td>Điểm khớp của mẫu với chuỗi gõ; dùng để sắp thứ tự.</td>
           </tr>
         </tbody>
       </table>
@@ -1122,14 +1136,14 @@ flowchart TD
         </thead>
         <tbody>
           <tr>
-            <td><strong>Sprint 1: Cấu hình ES &amp; Microservice</strong></td>
-            <td>Đồng bộ Masterfile catalog vào Elasticsearch, cấu hình Edge N-gram Analyzer, tối ưu endpoint <code>/masterfile_v2/suggest</code>.</td>
+            <td><strong>Sprint 1: Chấm điểm &amp; Data service</strong></td>
+            <td>Đưa tên gọi vào chấm điểm của <code>suggest_full_ref</code>, kẹp <code>limit</code> &le; 5 tại Data service và Gateway, endpoint gợi ý cũ không trả quá 5 mã.</td>
             <td>Tuần 1</td>
-            <td>Benchmark tra cứu &le; 45ms với tập dữ liệu 50,000 mẫu đồng hồ.</td>
+            <td>Bộ câu mẫu (<code>tiff 7010</code>...) ra đúng thứ tự mong đợi; đo p95 trên toàn bộ Masterfile.</td>
           </tr>
           <tr>
-            <td><strong>Sprint 2: Triển khai BFF &amp; Frontend</strong></td>
-            <td>Xây dựng route <code>/api/suggest</code>, hoàn thiện component <code>AutoComplete.js</code> với Popover, Highlight từ khóa, Debounce.</td>
+            <td><strong>Sprint 2: Triển khai Frontend</strong></td>
+            <td>Chuyển thanh tìm kiếm Header và Home sang endpoint <code>suggest-full-ref</code> (bật cờ <code>NEXT_PUBLIC_FEATURE_SUGGEST_FULL_REF</code>), Popover 5 dòng, Highlight từ khóa, Debounce.</td>
             <td>Tuần 2</td>
             <td>Tính năng hiển thị mượt mà trên Marketplace Header và Home Page.</td>
           </tr>
@@ -1141,7 +1155,7 @@ flowchart TD
           </tr>
           <tr>
             <td><strong>Sprint 4: Tải thử nghiệm &amp; Production</strong></td>
-            <td>Load test 2,000 RPS, tối ưu hóa Redis cache, kích hoạt giám sát qua Prometheus/Grafana.</td>
+            <td>Load test 2,000 RPS, tối ưu hóa cache kết quả, kích hoạt giám sát qua Prometheus/Grafana.</td>
             <td>Tuần 4</td>
             <td>Phát hành chính thức 100% người dùng trên toàn hệ thống TimeDealer.</td>
           </tr>
@@ -1165,9 +1179,14 @@ flowchart TD
         </thead>
         <tbody>
           <tr>
-            <td><strong>Nghẽn Elasticsearch do Dealer gõ phím quá nhanh</strong></td>
+            <td><strong>Nghẽn Data service do Dealer gõ phím quá nhanh</strong></td>
             <td>Trung bình</td>
-            <td>Bắt buộc Debounce 250ms ở client + Thêm tầng Redis Caching cho các cụm từ phổ biến (TTL 1 giờ).</td>
+            <td>Bắt buộc Debounce 250ms ở client + Thêm tầng cache cho các cụm từ phổ biến (TTL 1 giờ).</td>
+          </tr>
+          <tr>
+            <td><strong>Thu thập hàng loạt danh mục Masterfile qua ô gợi ý (crawl)</strong></td>
+            <td>Trung bình</td>
+            <td>Mỗi lượt gõ chỉ trả tối đa 5 mã, không phân trang; giới hạn áp tại cả Gateway và Data service, và endpoint gợi ý cũ không được trả nhiều hơn. Chỉ tài khoản qua kiểm tra gói của Gateway gọi được.</td>
           </tr>
           <tr>
             <td><strong>Mã Reference mới ra mắt chưa có trong Masterfile</strong></td>
